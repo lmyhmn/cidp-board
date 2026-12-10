@@ -1,0 +1,563 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素材剧目监控看板 2026-12-10 05:52:46</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#070a12; --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.05);
+  --tx:#e6ebf7; --tx2:#9aa7c0; --tx3:#6b7793;
+  --cy:#22d3ee; --pu:#8b5cf6; --in:#6366f1; --gr:#34d399; --am:#fbbf24; --rd:#fb7185;
+}
+body{margin:0;background:var(--bg);color:var(--tx);
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background-image:radial-gradient(820px 420px at 8% -8%,rgba(99,102,241,.26),transparent 60%),
+    radial-gradient(720px 380px at 96% -4%,rgba(34,211,238,.16),transparent 58%),
+    radial-gradient(600px 500px at 50% 108%,rgba(139,92,246,.1),transparent 62%);
+  background-attachment:fixed;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1280px;margin:0 auto;padding:20px 18px 60px}
+
+/* ---------- 头部 ---------- */
+.hero{position:relative;border-radius:18px;padding:24px 26px 20px;margin-bottom:16px;overflow:hidden;
+  background:linear-gradient(102deg,#4c1d95 0%,#4f46e5 46%,#0e7490 100%);
+  box-shadow:0 12px 36px rgba(79,70,229,.28),inset 0 1px 0 rgba(255,255,255,.16)}
+.hero::after{content:"";position:absolute;right:-70px;top:-90px;width:320px;height:320px;border-radius:50%;
+  background:radial-gradient(circle,rgba(34,211,238,.5),transparent 68%);filter:blur(14px);pointer-events:none}
+.hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg,transparent,#22d3ee,#8b5cf6,transparent);opacity:.9}
+.hero h1{margin:0 0 8px;font-size:23px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:10px;
+  position:relative;z-index:1}
+.pulse{width:9px;height:9px;border-radius:50%;background:#22d3ee;flex:none;
+  box-shadow:0 0 0 0 rgba(34,211,238,.7);animation:pl 2.2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(34,211,238,.6)}70%{box-shadow:0 0 0 12px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+.hero .sub{position:relative;z-index:1;font-size:12.5px;color:rgba(255,255,255,.78);
+  display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hero .sub b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.tstamp{position:absolute;right:26px;top:26px;text-align:right;z-index:1;font-size:12px;color:rgba(255,255,255,.8);line-height:1.5}
+.tstamp b{display:block;font-size:15px;font-weight:600;color:#fff;font-variant-numeric:tabular-nums;letter-spacing:.4px}
+
+/* ---------- 卡片通用 ---------- */
+.card{background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.022));
+  border:1px solid var(--line);border-radius:15px;padding:16px 18px;
+  box-shadow:0 6px 20px rgba(0,0,0,.22);transition:border-color .2s,transform .2s}
+.card:hover{border-color:rgba(255,255,255,.14)}
+.card h2{margin:0 0 2px;font-size:14.5px;font-weight:600;display:flex;align-items:center;gap:8px;color:#f2f5fb}
+.card h2::before{content:"";width:3px;height:14px;border-radius:2px;
+  background:linear-gradient(180deg,#22d3ee,#8b5cf6)}
+.card .sub{font-size:11.5px;color:var(--tx3);margin:0 0 14px 11px}
+.badge{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;
+  background:rgba(52,211,153,.16);color:#6ee7b7;border:1px solid rgba(52,211,153,.28)}
+
+/* ---------- KPI ---------- */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:13px;margin-bottom:15px}
+.kpi{position:relative;background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025));
+  border:1px solid var(--line);border-radius:14px;padding:15px 18px 13px;overflow:hidden;
+  box-shadow:0 6px 20px rgba(0,0,0,.2)}
+.kpi::before{content:"";position:absolute;left:0;top:13px;bottom:13px;width:3px;border-radius:3px}
+.kpi.c1::before{background:linear-gradient(#22d3ee,#3b82f6);box-shadow:0 0 12px rgba(34,211,238,.55)}
+.kpi.c2::before{background:linear-gradient(#a78bfa,#6366f1);box-shadow:0 0 12px rgba(139,92,246,.5)}
+.kpi.c3::before{background:linear-gradient(#34d399,#10b981);box-shadow:0 0 12px rgba(52,211,153,.45)}
+.kpi.c4::before{background:linear-gradient(#fbbf24,#f59e0b);box-shadow:0 0 12px rgba(251,191,36,.45)}
+.kpi.c5::before{background:linear-gradient(#fb7185,#ec4899);box-shadow:0 0 12px rgba(251,113,133,.45)}
+.kpi .lb{font-size:12px;color:var(--tx2);margin-bottom:3px}
+.kpi .vv{font-size:29px;font-weight:700;line-height:1.22;font-variant-numeric:tabular-nums;
+  background:linear-gradient(180deg,#ffffff,#9fb0d6);-webkit-background-clip:text;background-clip:text;
+  color:transparent;display:inline-block}
+.kpi .vv i{font-size:13px;font-weight:500;font-style:normal;margin-left:3px;
+  -webkit-text-fill-color:var(--tx2);color:var(--tx2)}
+.kpi .ft{font-size:11px;color:var(--tx3);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---------- 排行 ---------- */
+.grid2{display:grid;grid-template-columns:1.62fr 1fr;gap:13px;margin-bottom:13px}
+.bar{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+.bar .rk{width:19px;flex:none;text-align:center;font-size:11px;font-weight:700;color:#5d6a86;
+  font-variant-numeric:tabular-nums}
+.bar .rk.t1{color:#fbbf24}.bar .rk.t2{color:#cbd5e1}.bar .rk.t3{color:#fb923c}
+.bar .track{flex:1;background:rgba(255,255,255,.05);border-radius:7px;height:27px;position:relative}
+.bar .fill{height:100%;border-radius:7px;display:flex;align-items:center;padding:0 9px;min-width:44px;
+  background:linear-gradient(90deg,#7c3aed,#6366f1 52%,#22d3ee);
+  box-shadow:0 0 14px rgba(99,102,241,.4);transition:width .45s ease;overflow:hidden}
+.bar .nm{color:#fff;font-size:12px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.bar .nmo{position:absolute;top:50%;transform:translateY(-50%);font-size:12px;font-weight:500;color:#c7d2e5;
+  white-space:nowrap;z-index:2}
+.bar .vl{width:36px;text-align:right;font-size:12.5px;font-weight:600;color:#dbe3f5;flex:none;
+  font-variant-numeric:tabular-nums}
+
+/* ---------- 环形 ---------- */
+.donut{display:flex;align-items:center;gap:16px;flex-wrap:wrap;justify-content:center}
+.donut .mid{font-size:23px;font-weight:700;fill:#f2f5fb}
+.donut .mids{font-size:10px;fill:#7d89a5}
+.lg{display:flex;flex-direction:column;gap:6px;font-size:12px;min-width:152px}
+.lg div{display:flex;align-items:center;gap:7px}
+.lg i{width:8px;height:8px;border-radius:2px;flex:none}
+.lg span{flex:1;color:var(--tx2)}
+.lg b{font-variant-numeric:tabular-nums;color:#e6ebf7;min-width:18px;text-align:right}
+.lg u{text-decoration:none;color:var(--tx3);width:38px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ---------- 三小卡 ---------- */
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:13px;margin-bottom:13px}
+.stack{display:flex;height:26px;border-radius:7px;overflow:hidden;margin-bottom:12px;background:rgba(255,255,255,.05)}
+.stack i{display:block;height:100%}
+.srow{display:flex;align-items:center;gap:8px;font-size:12px;padding:3px 0}
+.srow i{width:8px;height:8px;border-radius:2px;flex:none}
+.srow span{flex:1;color:var(--tx2)}
+.srow b{font-variant-numeric:tabular-nums;color:#e6ebf7}
+.srow u{text-decoration:none;width:42px;text-align:right;color:var(--tx3);font-variant-numeric:tabular-nums}
+.trow{display:flex;align-items:center;gap:8px;font-size:12px;padding:5px 0;border-bottom:1px dashed var(--line2)}
+.trow:last-child{border:0}
+.trow .tg{font-size:11px;padding:0 7px;border-radius:5px;line-height:18px;
+  background:rgba(139,92,246,.16);color:#c4b5fd;border:1px solid rgba(139,92,246,.26);flex:none}
+.trow .tg.ai{background:rgba(251,113,133,.14);color:#fda4af;border-color:rgba(251,113,133,.26)}
+.trow .tg.man{background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.26)}
+.trow .cnt{flex:1;font-size:11.5px;color:var(--tx3);text-align:right;font-variant-numeric:tabular-nums}
+.trow .mini{width:60px;height:6px;background:rgba(255,255,255,.06);border-radius:4px;overflow:hidden;flex:none}
+.trow .mini i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#22d3ee);border-radius:4px}
+.hrow{display:flex;align-items:center;gap:9px;font-size:12.5px;padding:6px 0;border-bottom:1px dashed var(--line2)}
+.hrow:last-child{border:0}
+.hrow .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.hrow span{flex:1;color:var(--tx2)}
+.hrow b{font-variant-numeric:tabular-nums}
+.ok{color:#6ee7b7}.warn{color:#fbbf24}.bad{color:#fb7185}.mute{color:var(--tx3)}
+
+/* ---------- 新增 ---------- */
+.newcard{margin-bottom:13px}
+.nwrap{display:grid;grid-template-columns:repeat(auto-fill,minmax(232px,1fr));gap:9px}
+.nitem{border:1px solid rgba(52,211,153,.2);background:rgba(52,211,153,.05);border-radius:10px;padding:9px 11px}
+.nitem .t{font-size:12.5px;font-weight:600;color:#eaf6f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nitem .m{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:5px;font-size:11px;color:#7fd6ae}
+.nitem .m em{font-style:normal;color:#a7f3d0;font-weight:600}
+
+/* ---------- 工具条 & 表 ---------- */
+.tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0 10px}
+.tb input[type=text]{flex:1;min-width:170px;height:32px;border:1px solid var(--line);border-radius:8px;
+  padding:0 11px;font:inherit;font-size:12.5px;background:rgba(255,255,255,.05);color:var(--tx)}
+.tb input[type=text]::placeholder{color:#5e6a85}
+.tb input[type=date],.tb input[type=number],.tb select{height:32px;border:1px solid var(--line);border-radius:8px;
+  padding:0 8px;font:inherit;font-size:12.5px;background:rgba(255,255,255,.05);color:var(--tx);color-scheme:dark}
+.tb label{font-size:12px;color:var(--tx2);display:inline-flex;align-items:center;gap:5px}
+.tb .cnt{font-size:12px;color:var(--tx3)}
+.btn{height:32px;border:1px solid var(--line);background:rgba(255,255,255,.05);border-radius:8px;padding:0 12px;
+  font:inherit;font-size:12.5px;cursor:pointer;color:#c9d4e8;transition:.15s}
+.btn:hover{background:rgba(255,255,255,.1);color:#fff}
+.btn.pri{background:linear-gradient(90deg,#6366f1,#22d3ee);border-color:transparent;color:#06121c;font-weight:600}
+.btn.pri:hover{filter:brightness(1.08)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;font-weight:500;color:var(--tx3);font-size:12px;padding:8px;border-bottom:1px solid var(--line);
+  white-space:nowrap;user-select:none}
+th.s{cursor:pointer}th.s:hover{color:#cfd8ea}
+th .ar{color:#46536e;margin-left:3px;font-size:10px}
+td{padding:9px 8px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr.main:hover{background:rgba(255,255,255,.035);cursor:pointer}
+tr.main.open{background:rgba(99,102,241,.09)}
+td.nm{max-width:252px}
+td.nm .t{font-weight:500;color:#eaf0fb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+td.nm .ts{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:10.5px;padding:0 6px;border-radius:4px;background:rgba(255,255,255,.07);color:#a9b6cd;line-height:17px}
+.tag.ai{background:rgba(251,113,133,.15);color:#fda4af}
+.tag.man{background:rgba(96,165,250,.15);color:#93c5fd}
+.tag.nw{background:rgba(52,211,153,.2);color:#6ee7b7}
+.tag.up{background:rgba(139,92,246,.16);color:#c4b5fd}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:10.5px;background:rgba(255,255,255,.06);
+  border-radius:4px;padding:1px 5px;color:#a9b6cd;cursor:pointer;white-space:nowrap;transition:.15s}
+code:hover{background:rgba(34,211,238,.2);color:#e0f7ff}
+code.aw{background:rgba(34,211,238,.12);color:#67e8f9}
+code.aw:hover{background:rgba(34,211,238,.25)}
+td.num{font-variant-numeric:tabular-nums;font-weight:600;color:#f2f5fb;white-space:nowrap}
+.mini2{width:96px;height:7px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden;
+  display:inline-block;vertical-align:middle;margin-right:7px}
+.mini2 i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#7c3aed,#22d3ee)}
+.pct{font-variant-numeric:tabular-nums;color:var(--tx2)}
+tr.det>td{padding:2px 8px 14px}
+.dbox{border:1px solid var(--line);border-radius:11px;padding:11px 13px;
+  background:linear-gradient(180deg,rgba(99,102,241,.07),rgba(34,211,238,.03))}
+.dmeta{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--tx2);margin-bottom:9px}
+.dmeta b{color:#e6ebf7;font-weight:500}
+.drow{display:flex;gap:9px;align-items:flex-start;padding:5px 0;border-bottom:1px dashed var(--line2)}
+.drow:last-of-type{border:0}
+.drow .k{font-size:11px;color:var(--tx3);min-width:52px;padding-top:2px}
+.drow .cs{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+.dacts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.dacts .btn{height:27px;font-size:11.5px;padding:0 9px;border-radius:7px}
+.empty{text-align:center;color:var(--tx3);padding:32px 0;font-size:13px}
+.cp{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:#0f172a;color:#e6ebf7;
+  border:1px solid rgba(34,211,238,.35);box-shadow:0 8px 26px rgba(0,0,0,.5);
+  padding:8px 16px;border-radius:9px;font-size:12.5px;opacity:0;transition:opacity .18s;pointer-events:none;z-index:9}
+.cp.on{opacity:1}
+.foot{text-align:center;color:#4d5872;font-size:11.5px;margin-top:24px}
+@media (max-width:1080px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2{grid-template-columns:1fr}
+  .grid3{grid-template-columns:1fr}.tstamp{position:static;text-align:left;margin-top:10px}}
+/* 手机：卡片里表格横向滑动，别把页面撑破 */
+@media (max-width:560px){
+  .wrap{padding:10px 9px 26px}
+  .hero{padding:14px}
+  .hero h1{font-size:19px}
+  .kpis{gap:8px}
+  .nwrap{grid-template-columns:1fr}
+  .card{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{font-size:11.5px;min-width:660px}
+  td.nm{max-width:160px}
+  .tb input[type=text]{min-width:120px}
+  .foot{font-size:10.5px}
+}
+</style></head><body>
+<div class="wrap">
+
+  <div class="hero">
+    <h1><span class="pulse"></span>素材剧目监控看板</h1>
+    <div class="sub">
+      <span>共 <b id="hN">0</b> 部剧 / <b id="hC">0</b> 条素材</span>
+      <span style="opacity:.45">·</span>
+      <span>筛选会同时作用到全部板块</span>
+    </div>
+    <div class="tstamp">最后更新<b>2026-12-10 05:52:46</b></div>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+
+  <div class="grid2">
+    <div class="card">
+      <h2>剧目素材量排行 · Top 15</h2>
+      <div class="sub">条形长度代表素材条数，点行内数字可复制该剧全部 CID</div>
+      <div id="bars"></div>
+    </div>
+    <div class="card">
+      <h2>剧目条数分布</h2>
+      <div class="sub">按每部剧的素材条数分区间</div>
+      <div class="donut">
+        <svg id="donut" width="152" height="152" viewBox="0 0 152 152"></svg>
+        <div class="lg" id="lg"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid3">
+    <div class="card">
+      <h2>档位结构</h2>
+      <div class="sub">素材按消耗档位落位，一眼看质量</div>
+      <div class="stack" id="stack"></div>
+      <div id="srows"></div>
+    </div>
+    <div class="card">
+      <h2>体裁对比</h2>
+      <div class="sub">各体裁的剧数与素材量</div>
+      <div id="trows"></div>
+    </div>
+    <div class="card">
+      <h2>数据完整度</h2>
+      <div class="sub">缺什么一目了然，缺的会一直挂着</div>
+      <div id="hrows"></div>
+    </div>
+  </div>
+
+  <div class="card newcard">
+    <h2>本轮新增剧目 <span class="badge" id="nb">0 部</span></h2>
+    <div class="sub">这一轮新进库的剧，按素材条数排序</div>
+    <div class="nwrap" id="nwrap"></div>
+  </div>
+
+  <div class="card">
+    <h2>剧目明细</h2>
+    <div class="sub">点一行展开各档 CID 与复制按钮；表头可排序</div>
+    <div class="tb">
+      <input type="text" id="q" placeholder="搜索剧名或 bid…">
+      <select id="fty"><option value="">全部体裁</option><option>仿真人</option><option>动态漫</option><option value="__none">未分类</option></select>
+      <label>上线<input type="date" id="f1"></label>
+      <label>至<input type="date" id="f2"></label>
+      <label>CID≥<input type="number" id="fmin" value="1" min="0" style="width:58px"></label>
+      <label><input type="checkbox" id="fnew">只看新增</label>
+      <span class="cnt" id="cnt"></span>
+      <button class="btn" id="exp">导出 CSV</button>
+    </div>
+    <table>
+      <thead><tr>
+        <th style="width:34px">#</th>
+        <th class="s" data-k="name">剧目名称<span class="ar">↕</span></th>
+        <th style="width:158px">bid / 作品 id</th>
+        <th class="s" data-k="n" style="width:78px">条数<span class="ar">↕</span></th>
+        <th style="width:132px">各档</th>
+        <th style="width:130px">占比<span class="ar"></span></th>
+        <th style="width:66px">占比%</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div id="tempty"></div>
+  </div>
+
+  <div class="foot">最后更新 2026-12-10 05:52:46 · 数据随每次导出刷新</div>
+</div>
+<div class="cp" id="cp"></div>
+<script>
+var DATA = [{"name":"自掏腰包，修整空地办车场","bid":"7714261511379618840","aweme":"","online":"2026-12-07","type":"动态漫","fresh":0,"newN":8,"n":72,"t1000":6,"t500":14,"t300":11,"t100":41,"cids":{"100":["09aaf3f96aeb0d170911eb55de4052cb","12fcc0f0f7aedf62789595ded0b49e47","14a35561a88a6f9e3f1ebd5328b65e86","1cbac8eede6ad541171a82948642c059","289dd325eaf2dd4046dc34d9d1183c97","2c2688dfa620d2f2d1403999b81d6f5d","36be82cb56f772c891c0d1e215f266ff","3766372ea077b5565bcfd1f38a8d360d","3e204685ef9ec8e9f64b0ebd5eaca9df","42040353b5038c91361e527a47418a7e","42be03953106e7357df106150eef397a","5016227592c52c6ecae4aae9f4d48ff2","50d0d7060a8087080b3b78470118dc48","5a87f59f7f2c996bb76becac86208930","61f4e11c4dd768ff77ec1acaba90befe","63a3607d8fbb57d238810375ffde833f","691f9ecfd041d2120950c77f41978351","6c5eada6e6f67873a7e9cfc5bb553bd3","6d3cf2fc0fc3b818632dd0c69ac66850","6dccb4893fcb9e03607dbc4eb18cb81f","6f315730171cfd1e4801ee79920bcc00","7415a41c94edfc364c9441269fa590cf","82d856ca4038a56204b3de8770f8b335","917b8ef7fae1808a1c1acf99646919c8","94b39233caa95a234ee81f52711e94a2","95e6807515c4ae507f5ed85dd786f782","95fef1a64b800e1bd15fa029674cbc0d","98bf9646971a6914de083c6dadee1fd3","a1d536090ab3f45305127e2c42cdf8d5","a4db3cdd09bd79147170307441043e7c","afd499698632f4d39576c2df71f524f5","b3f16f68c484d28afe225ce1b8302c07","b82e9c720b671a78454ce64cb1ad3d7a","c2c2320a01fb3b688fb1506028987f15","c789f963f37b1f361b1f3548aa504d1f","df2d69789d313405266a14ad6f9779e6","e2daffcb6c70527de67b2300724d9dab","f4e4e2b9d540f6d3f75ce5aad046ce06","f609748622f4c27e6327753832815337","f6c3316c54cdbaa767d24ac9b5c82555","f9ca72400ef0b80e086fd44a18290b73"],"300":["09c4b4f2e85dee8875f84c4e61ff9dde","1ef4ee36c81e6b58df0864b6ad713fc2","20741bf6739b7ea1ab2d39fc17cac0c8","42e81207f3cbd51b0c3a0f708ea79e78","5c87e4bbc9e7aae0ae760aa9d513968f","66f5fed1f4362da3a38460d9b9712745","84fc7f1dd19ed26aca954955d681a542","b2119d843d507a0ace5d62e19ea40b4d","e2337f59615e610b2f05ed7f93955ddf","ecaa8a0bd50a48503d4552599f6e9cc8","fac8e395dd5aea3109856e98e426d395"],"500":["018c41ce0b92f532a44443eb189d655c","1ac38fd689f1bc77b00f89a9c7b0aa3c","43251f69598932c3d24100c482c93af8","53e147d93d015d90f66ce8977ee2fc85","66b7258eeeba9e63ab7824f3d198bda7","87b9cf97365de074bac73efc032336a9","8f9d3c3acfcdd0b5d98bd4ab062e11ca","91e84fe4d1fdcd53b49afe41ffd6b0be","a3f97df95e8bd01b33c0eff7c7c97943","b46a3b309d80015ce62f0015cc4abb27","e199ab75b264b466ba178e7886d7787a","f91e0bd9dc287570bb6443cb6677d64a","f99406d976bd88a91c34aed6dcca783d","fdd9ab39457e7adfab9f67ded6adfbd6"],"1000":["12814c3c8762a5efbbe1da0928b00204","2d28b2aace03a3716ee7971fb79bd6b3","f2f3844450e689570282720fa1782c78","f7145d55e8fe889d1944b5609c211808","faa974cebf4a1e521b69b92d9e5908e4","fc8d4d54f1fff69feb1bc7e51dfe6108"]},"score":77.2},{"name":"车轮碾过的婚约","bid":"7715368860454489150","aweme":"","online":"2026-12-07","type":"动态漫","fresh":0,"newN":2,"n":39,"t1000":6,"t500":6,"t300":6,"t100":21,"cids":{"100":["14f1da3b205eb39f2049b90eeda749d7","164cb787a600e3b84c89d5c7941a23ed","281d2fc35ab619f3ad5eabf34d6c9f91","291838988a8ffb473bedffb58cd275fe","2b8ed73324e53621392bdb8c83b990ad","336111268ed0e38ccedef9074a7ce0ad","3ecc8f563f70807f71aa8c68d6debffb","4831bb90abe67c04ec6238e104a3cf40","56f83134de1572a8d6805726ca0fe3a2","5c6d7c4bf12d94b8cdb8540a0f0b803b","68744aa71816c465eac94963d6a55104","8324664e8f0a6fef858b36bd76e90cd0","88458bf231a55c83c264f82783f43844","96385147c3cd17b735859ec9d29c1c97","a5562ad8d9107b38f0d55c1c4a2ac8db","bd0b47fafd70582fcdc485451656ec0a","c902d27fbcc6c27ddace45376a3e2a7a","d0526573a193b796590225b1e5da4e62","eb02b55e2444f009f2073b6b3c5cdb52","fc25d62ff4ee0088d14b40e01dd81b65","fc80196cf5a6edde424f5a4920bb52fb"],"300":["1199362c74a41801a3a70af9d41080f9","32c4f2df9439c550d2640502b1ef1ae8","475f36443264477ae9cd0dd1ac474a54","7833beb5731c96a685e681150747e09a","85f6d85df97d4d5b57bc85092201cc19","907e0a8c0336017c9b27bbbfcfc399f0"],"500":["228c314db236fe76493791c949d32a0b","298c99fa84f7eaefab30c112b1b2ac59","45101452f9a2c3b78a8d14304019f5b9","5793209f01bee3bf0959855558318268","5dd39c65acd214e6b327f2799548ffcd","c415380f4d9e75f2198ae8a6e6ab73ad"],"1000":["0d1b941db3060781b6008d907de9d5dc","637e310910a9ce59b996a9830a19e968","7f156c325959e3fb7219fe8fb846b592","826d44083a89a36d1d6b17678b37b669","a8faecc3d2cea640a4ab0603c710a1b5","e864ff95a69bd4809ca54ee235f9c173"]},"score":52.2},{"name":"这个学生不简单","bid":"7714666273086376985","aweme":"","online":"2026-12-08","type":"动态漫","fresh":0,"newN":0,"n":9,"t1000":1,"t500":1,"t300":0,"t100":7,"cids":{"100":["58fb936732564348dabc4e9cce9fd642","ba539d5e18a7a0ac6013faa5b05aa619","bd49755cd6511788e78f308ec97d42bb","cbd6a3214b046e0b38fa335ffe699ad3","db992fcd1d96c73988909c90b958b1ab","e3a54fb367a7c423a9eb0917b41253b9","f7f6467049d1fda8d82adb2ecb6a1a95"],"300":[],"500":["7a1eac3283f349af2b439cccab4cb50b"],"1000":["707bd1c1ab6e6331b9bceef8912a9bb2"]},"score":8.4},{"name":"梦醒阑珊处","bid":"7712744181269007384","aweme":"","online":"2026-12-08","type":"动态漫","fresh":0,"newN":0,"n":6,"t1000":1,"t500":0,"t300":1,"t100":4,"cids":{"100":["3603b36e2260e8da3375410ba4ced090","3dedf56ca5861ebe45c99f3574bc4201","5e0668b6504bc2ce1eabcbaa71db4484","61712cb9d4f3337bcd6a54996e85150b"],"300":["037654177ca914e5ce199487b105461a"],"500":[],"1000":["8b8da8763672bf1d411bd48928b58a6d"]},"score":6.8},{"name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","aweme":"","online":"2026-12-06","type":"动态漫","fresh":0,"newN":0,"n":2,"t1000":1,"t500":0,"t300":1,"t100":0,"cids":{"100":[],"300":["10c2065fe5f297bc11f91942b7c90d65"],"500":[],"1000":["62b0a20cde04592b83093b262a030d41"]},"score":6},{"name":"七载随风辞约","bid":"7715730735478361113","aweme":"","online":"2026-12-09","type":"动态漫","fresh":0,"newN":0,"n":3,"t1000":1,"t500":0,"t300":0,"t100":2,"cids":{"100":["3450dcbe47a8165493c3ce1d92ad10b5","4dd69b6a97d5bd575c9c5301474480d6"],"300":[],"500":[],"1000":["3d43bd9fd0f36e670ac6f989795da13e"]},"score":5.4},{"name":"七零漂亮小媳妇不追了","bid":"7714901876327599128","aweme":"","online":"2026-12-07","type":"动态漫","fresh":0,"newN":1,"n":8,"t1000":0,"t500":1,"t300":2,"t100":5,"cids":{"100":["35282c967eec140196b61d6fd1cc7a78","bb38404d15585182fe4710776f35a677","cf049fe3840f8ed2020dd6c3f7197a28","d71d69316127afa4f0bf8c25aa0a53a8","dd9d330bc284e6cf128466837ba98da6"],"300":["8f77379213424214e18f3ace1b71b9fc","b860db0d613d000001fecfbaa4d73916"],"500":["3a93ca3827883f76330ce40d9b90b22b"],"1000":[]},"score":5},{"name":"十八口人的年夜饭，我不做了","bid":"7705306583269379097","aweme":"","online":"2026-11-10","type":"仿真人","fresh":1,"newN":0,"n":1,"t1000":1,"t500":0,"t300":0,"t100":0,"cids":{"100":[],"300":[],"500":[],"1000":["27e367be03ef8cd4bfbd5846902d8862"]},"score":5},{"name":"爹在！十一个古萌崽的靠山","bid":"7703471045088381977","aweme":"","online":"2026-11-06","type":"仿真人","fresh":0,"newN":0,"n":1,"t1000":1,"t500":0,"t300":0,"t100":0,"cids":{"100":[],"300":[],"500":[],"1000":["d18b653618b4fef894f3f300584aa3ae"]},"score":5},{"name":"一片墨心不相负","bid":"7714727465049934873","aweme":"","online":"2026-12-06","type":"动态漫","fresh":0,"newN":0,"n":1,"t1000":1,"t500":0,"t300":0,"t100":0,"cids":{"100":[],"300":[],"500":[],"1000":["3769fa4b643707026e2cab1e8f0804f4"]},"score":5},{"name":"自掏腰包，修整空地办车场","bid":"7714361190985500698","aweme":"","online":"","type":"","fresh":1,"newN":0,"n":4,"t1000":0,"t500":2,"t300":0,"t100":2,"cids":{"100":["0373947ed1bcec5b2d40e97ca4063912","6463f1b481d9068bc27df7a49bb6e990"],"300":[],"500":["54431b4f0099249f59441ee9e7ec9820","598f78f6070b9ffde3bd1de401582df0"],"1000":[]},"score":4.4},{"name":"一针春回","bid":"7710952285366406206","aweme":"","online":"2026-11-25","type":"仿真人","fresh":0,"newN":0,"n":7,"t1000":0,"t500":1,"t300":1,"t100":5,"cids":{"100":["41c817956a8c9640fb34f5b6ec9bcec2","46e3bf04b19694717eca2403c77568e8","bcbd8feada07d405f41f4bc6f993e789","ceb0ff19a2cb5720b0d5581d61249746","e0a5ee7542c49d7bfae66adfc322a659"],"300":["b701247ac5db8097af458bb3ab2a38e8"],"500":["417af3f1f1babc42eeb495522fa7cb4d"],"1000":[]},"score":4},{"name":"冒称贵客的人，终究露了马脚","bid":"7712390849891421246","aweme":"","online":"2026-12-04","type":"仿真人","fresh":0,"newN":0,"n":2,"t1000":0,"t500":1,"t300":0,"t100":1,"cids":{"100":["6f20b2ba57df0f5135e378de112c5322"],"300":[],"500":["de02255c5a176a1dcd5f38051251930a"],"1000":[]},"score":2.2},{"name":"这位新媳妇，办法有点多","bid":"7714926078887742526","aweme":"","online":"2026-12-06","type":"动态漫","fresh":0,"newN":0,"n":2,"t1000":0,"t500":1,"t300":0,"t100":1,"cids":{"100":["35d808625e0c103aa243c1abe915c38c"],"300":[],"500":["ef13d4f0fa289b528e564b703e25cbeb"],"1000":[]},"score":2.2},{"name":"猎户媳妇给你送来了","bid":"7715292700076936254","aweme":"","online":"2026-12-07","type":"动态漫","fresh":0,"newN":0,"n":1,"t1000":0,"t500":1,"t300":0,"t100":0,"cids":{"100":[],"300":[],"500":["037a8d7df7ba642f03696e2d60f86633"],"1000":[]},"score":2},{"name":"黑虎守村记","bid":"7715436369832578072","aweme":"","online":"2026-12-08","type":"动态漫","fresh":0,"newN":0,"n":4,"t1000":0,"t500":0,"t300":1,"t100":3,"cids":{"100":["1354995ec9c3d8081951a7e612e82a56","65cc8d42c1acd5996cd7be74e0ae787e","d6c0c64fea79856e621c89657ae96892"],"300":["99490b66204803f3b9705df375c494f6"],"500":[],"1000":[]},"score":1.6},{"name":"蹭饭的同事","bid":"7714570923013049368","aweme":"","online":"2026-12-08","type":"动态漫","fresh":0,"newN":0,"n":7,"t1000":0,"t500":0,"t300":0,"t100":7,"cids":{"100":["16ef07a2ca3a536fd8516534d869f2b4","1c1f8ccac5eddbc0f8fef527340e47c0","50fb115bbd438410818e97021327acba","6be6d00aa27eab89a92d214642d9d89c","961224135e42285dac1caa3d40cf74f1","b4833199613601479dabbd8f3ac888c2","fbe4f50ffbf6484b257caf9bf76c8a9e"],"300":[],"500":[],"1000":[]},"score":1.4},{"name":"满级少年，听妹妹心声整顿家风","bid":"7712382147071331353","aweme":"","online":"2026-12-02","type":"仿真人","fresh":0,"newN":1,"n":3,"t1000":0,"t500":0,"t300":1,"t100":2,"cids":{"100":["8e7495878bf930312ed172fd89e4c719","fcce44adad92cc2b0e4ba2623a8dfde3"],"300":["7b91811e9a25a2ca61fc19147dc334f7"],"500":[],"1000":[]},"score":1.4},{"name":"妈咪受辱，大小姐回国掀翻全场","bid":"7699001781887437849","aweme":"","online":"2026-10-24","type":"","fresh":0,"newN":2,"n":2,"t1000":0,"t500":0,"t300":1,"t100":1,"cids":{"100":["738a83b145b0f785c5ecc17d95840aba"],"300":["850f3f5de6c0dc86c745a49c9006c6d1"],"500":[],"1000":[]},"score":1.2},{"name":"靠豆姐帮我入职，总裁竟然要娶我","bid":"7706065564757675033","aweme":"","online":"2026-11-13","type":"动态漫","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":1,"t100":0,"cids":{"100":[],"300":["e000423b6ae6477220d2612293a4a309"],"500":[],"1000":[]},"score":1},{"name":"携儿女出走，我掌舵金融圈","bid":"7703080111351794713","aweme":"","online":"2026-11-04","type":"仿真人","fresh":0,"newN":0,"n":1,"t1000":0,"t500":0,"t300":1,"t100":0,"cids":{"100":[],"300":["1f52b18e3e4cbefca04810ba20728b4b"],"500":[],"1000":[]},"score":1},{"name":"双宝一家亲","bid":"7715044954908675134","aweme":"","online":"2026-12-07","type":"动态漫","fresh":0,"newN":0,"n":1,"t1000":0,"t500":0,"t300":1,"t100":0,"cids":{"100":[],"300":["4e4b5b6424e9d7f4e6d6caaee5b1cc14"],"500":[],"1000":[]},"score":1},{"name":"被他们遗忘，我转身去了剑桥","bid":"7715039231885708350","aweme":"","online":"2026-12-07","type":"动态漫","fresh":0,"newN":0,"n":3,"t1000":0,"t500":0,"t300":0,"t100":3,"cids":{"100":["01e9dea2bd7d36f1f2cc54f11cb3e838","59c21f86bd8c93e10832b9493dd65b65","d8eccc8e56712d6245a33dd02fed3c35"],"300":[],"500":[],"1000":[]},"score":0.6},{"name":"错把千金当保姆","bid":"7707850175590435865","aweme":"","online":"2026-11-17","type":"仿真人","fresh":0,"newN":0,"n":2,"t1000":0,"t500":0,"t300":0,"t100":2,"cids":{"100":["1e76c87bdf5e54ea634d22108e78e183","3e2226fb16a8ff0942a843f195be0b91"],"300":[],"500":[],"1000":[]},"score":0.4},{"name":"婚礼当天，我娶了送外卖的她","bid":"7694684325878451224","aweme":"","online":"2026-10-13","type":"仿真人","fresh":0,"newN":0,"n":2,"t1000":0,"t500":0,"t300":0,"t100":2,"cids":{"100":["443338e0a3650faf4e9b4e3ab52d4c9f","6d7a73da2a61b0d18a99433366114b71"],"300":[],"500":[],"1000":[]},"score":0.4},{"name":"叔叔从山里带出来一只哥布林","bid":"7713974858975022142","aweme":"","online":"","type":"动态漫","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["08e1332c8f12c0b208485643e9e7243b"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"小丑谢幕：我不接受迟来的道歉","bid":"7704689831170804761","aweme":"","online":"2026-11-13","type":"仿真人","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["29f3bb071fb010bc7408822872117ea1"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"莞城出租屋的日子","bid":"7710224978796350526","aweme":"","online":"2026-11-25","type":"仿真人","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["2ba6d6119db91d8a1ed3de9e1f6aa082"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"不起眼的小儿子","bid":"7709074107358268478","aweme":"","online":"2026-11-23","type":"仿真人","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["44132849b42717feb4ca2bfa3ab1cb3d"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"十年藏锋，一朝天下","bid":"7715133848593386521","aweme":"","online":"2026-12-07","type":"动态漫","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["654e30c138dd3c7bfd69f1dad305206d"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"好命婆婆护贤媳","bid":"7715349562910592024","aweme":"","online":"2026-12-08","type":"动态漫","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["a0148ab36caa775367bdb509bad47367"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"他把三年真心当垫脚石，如今追悔不及","bid":"7709410054172068926","aweme":"","online":"2026-11-23","type":"仿真人","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["05e4dd327ba75f5fb0dca847c7b4e79b"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"乡路搭车，错把归乡孝客当司机","bid":"7711666137506794521","aweme":"","online":"","type":"动态漫","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["ca6f33e94d2d936607c7367884848574"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"错发信息得良妻","bid":"7714940726395554840","aweme":"","online":"2026-12-08","type":"动态漫","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["e115ba764f236566491fc98a469a96af"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"与青梅竹马领证，双向成长共圆满","bid":"7709882506719283250","aweme":"","online":"","type":"","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["68327e182fb3d1f930d6a47279f5367d"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"后妈下山，她当我是儿媳","bid":"7712127735195257918","aweme":"","online":"2026-11-28","type":"仿真人","fresh":0,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["d28a693d5496e454a8e6f7ac177c0a25"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"连通古今的门，历代帝王笑料多","bid":"7712412697354062873","aweme":"","online":"2026-12-02","type":"仿真人","fresh":0,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["7457d4f436c71f56726566e34e8c3c92"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"隐龙神医：一针定生死","bid":"7707196987203914776","aweme":"","online":"2026-11-17","type":"仿真人","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["cc3a7c5669b58dbbece892de1fb53556"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"半张玉米饼，领回顾家小闺女","bid":"7714261166255508505","aweme":"","online":"2026-12-06","type":"动态漫","fresh":0,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["f34932f9a01146554e7da95e6a6b79e0"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"试用期新人，凭实力重建规则","bid":"7715856549880531993","aweme":"","online":"2026-12-09","type":"动态漫","fresh":1,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["845ac53c624eeebb7a341b77627040bc"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"一元进化万物，一年成宇宙之主","bid":"7709469118956588056","aweme":"","online":"2026-12-03","type":"动态漫","fresh":0,"newN":0,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["ab8d62b20bee2f265a1b391f8e1a652a"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"守护妈妈的那一夜","bid":"7680484143850867774","aweme":"","online":"2026-09-08","type":"动态漫","fresh":1,"newN":1,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["712083077f9f8b51c3ee710216ad862f"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"呆呆时空之许你初念","bid":"7709091295012080665","aweme":"","online":"2026-11-21","type":"动态漫","fresh":0,"newN":1,"n":1,"t1000":0,"t500":0,"t300":0,"t100":1,"cids":{"100":["9a3d952aaa759d511f34d0bfa6158107"],"300":[],"500":[],"1000":[]},"score":0.2}];
+var sortK='n', asc=false, opened={};
+var CLR={ t1000:'#fb7185', t500:'#fbbf24', t300:'#6366f1', t100:'#64748b' };
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+function toast(t){var e=document.getElementById('cp');e.textContent=t;e.className='cp on';clearTimeout(window.__t);window.__t=setTimeout(function(){e.className='cp';},1500);}
+function copy(v,label){
+  var done=function(){toast('已复制 '+(label||v));};
+  function fb(){var ta=document.createElement('textarea');ta.value=v;document.body.appendChild(ta);ta.select();
+    try{document.execCommand('copy');}catch(x){}ta.remove();done();}
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v).then(done,fb);}else{fb();} }catch(e){fb();}
+}
+function allCids(d){return [].concat(d.cids[1000]||[],d.cids[500]||[],d.cids[300]||[],d.cids[100]||[]);}
+function sum(list,f){var s=0;list.forEach(function(d){s+=(d[f]||0);});return s;}
+
+function filtered(){
+  var q=(document.getElementById('q').value||'').trim().toLowerCase();
+  var ty=document.getElementById('fty').value;
+  var a=document.getElementById('f1').value, b=document.getElementById('f2').value;
+  var min=Number(document.getElementById('fmin').value)||0;
+  var nw=document.getElementById('fnew').checked;
+  return DATA.filter(function(d){
+    if(q && d.name.toLowerCase().indexOf(q)<0 && String(d.bid||'').indexOf(q)<0) return false;
+    if(ty==='__none'){ if(d.type) return false; } else if(ty && d.type!==ty) return false;
+    if(a && (!d.online||d.online<a)) return false;
+    if(b && (!d.online||d.online>b)) return false;
+    if(min && d.n<min) return false;
+    if(nw && !d.fresh) return false;
+    return true;
+  });
+}
+
+function paintKpi(list){
+  var total=sum(list,'n'), n=list.length, fresh=list.filter(function(d){return d.fresh;}).length;
+  var totalNew=sum(list,'newN');
+  var mx=0, top=null;
+  list.forEach(function(d){ if(d.n>mx){mx=d.n;top=d;} });
+  var share = total? ((top?top.n:0)/total*100).toFixed(1) : '0.0';
+  var h='';
+  h+='<div class="kpi c1"><div class="lb">素材总条数</div><div class="vv">'+total+'<i>条</i></div>'+
+     '<div class="ft">本轮新增 '+totalNew+' 条</div></div>';
+  h+='<div class="kpi c2"><div class="lb">涉及剧目</div><div class="vv">'+n+'<i>部</i></div>'+
+     '<div class="ft">≥300 档共 '+sum(list,'t300')+' 条</div></div>';
+  h+='<div class="kpi c3"><div class="lb">本轮新进剧目</div><div class="vv">'+fresh+'<i>部</i></div>'+
+     '<div class="ft">对比历史基线识别</div></div>';
+  h+='<div class="kpi c4"><div class="lb">单剧目最高</div><div class="vv">'+mx+'<i>条</i></div>'+
+     '<div class="ft">'+(top?esc(top.name):'—')+'</div></div>';
+  h+='<div class="kpi c5"><div class="lb">头部剧目占比</div><div class="vv">'+share+'<i>%</i></div>'+
+     '<div class="ft">Top1 占当前总素材</div></div>';
+  document.getElementById('kpis').innerHTML=h;
+  document.getElementById('hN').textContent=n;
+  document.getElementById('hC').textContent=total;
+}
+
+function paintBars(list){
+  var top=list.slice().sort(function(x,y){return y.n-x.n;}).slice(0,15);
+  var mx=top.length?top[0].n:1, h='';
+  top.forEach(function(d,i){
+    var w=Math.max(5,Math.round(d.n/mx*100));
+    var inner = w>=32 ? '<span class="nm">'+esc(d.name)+'</span>' : '';
+    var outer = w<32 ? '<span class="nmo" style="left:calc('+w+'% + 9px)">'+esc(d.name)+'</span>' : '';
+    var cls = i===0?'t1':(i===1?'t2':(i===2?'t3':''));
+    h+='<div class="bar"><div class="rk '+cls+'">'+(i+1)+'</div>'+
+       '<div class="track"><div class="fill" style="width:'+w+'%">'+inner+'</div>'+outer+'</div>'+
+       '<div class="vl" data-copy="'+esc(allCids(d).join(' '))+'" title="点击复制全部 CID" style="cursor:pointer">'+d.n+'</div></div>';
+  });
+  document.getElementById('bars').innerHTML=h||'<div class="empty">没有数据</div>';
+}
+
+function paintDonut(list){
+  var B=[
+    {k:'200 条以上',min:200,max:1e9,c:'#fb7185'},
+    {k:'100-199',min:100,max:200,c:'#fbbf24'},
+    {k:'50-99',min:50,max:100,c:'#60a5fa'},
+    {k:'20-49',min:20,max:50,c:'#a78bfa'},
+    {k:'20 条以下',min:0,max:20,c:'#34d399'}
+  ];
+  B.forEach(function(b){b.n=0;});
+  list.forEach(function(d){
+    for(var i=0;i<B.length;i++){ if(d.n>=B[i].min && d.n<B[i].max){B[i].n++;break;} }
+  });
+  var total=list.length, cx=76, cy=76, r=58, sw=19, C=2*Math.PI*r, off=0, parts='';
+  if(!total){
+    parts='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="'+sw+'"/>';
+  }else{
+    B.forEach(function(b){
+      if(!b.n) return;
+      var len=C*b.n/total;
+      parts+='<circle cx="'+cx+'" cy="'+cy+'" r="'+r+'" fill="none" stroke="'+b.c+'" stroke-width="'+sw+'"'+
+        ' stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'"'+
+        ' stroke-dashoffset="'+(-off).toFixed(2)+'" transform="rotate(-90 '+cx+' '+cy+')"'+
+        ' stroke-linecap="butt"/>';
+      off+=len;
+    });
+  }
+  document.getElementById('donut').innerHTML=parts+
+    '<text x="'+cx+'" y="73" text-anchor="middle" class="mid">'+total+'</text>'+
+    '<text x="'+cx+'" y="91" text-anchor="middle" class="mids">剧目总数</text>';
+  var lg='';
+  B.forEach(function(b){
+    lg+='<div><i style="background:'+b.c+'"></i><span>'+b.k+'</span><b>'+b.n+'</b>'+
+        '<u>'+(total?(b.n/total*100).toFixed(0):0)+'%</u></div>';
+  });
+  document.getElementById('lg').innerHTML=lg;
+}
+
+function paintTiers(list){
+  var a=sum(list,'t1000'), b=sum(list,'t500'), c=sum(list,'t300'), d=sum(list,'t100');
+  var total=a+b+c+d;
+  var seg=[[a,CLR.t1000],[b,CLR.t500],[c,CLR.t300],[d,CLR.t100]];
+  var st='';
+  seg.forEach(function(s){ if(s[0]) st+='<i style="width:'+(s[0]/total*100)+'%;background:'+s[1]+'"></i>'; });
+  document.getElementById('stack').innerHTML = total? st : '';
+  var rows=[['≥1000',a,CLR.t1000],['≥500',b,CLR.t500],['≥300',c,CLR.t300],['仅≥100',d,CLR.t100]];
+  document.getElementById('srows').innerHTML = rows.map(function(r){
+    return '<div class="srow"><i style="background:'+r[2]+'"></i><span>'+r[0]+'</span><b>'+r[1]+'</b>'+
+      '<u>'+(total?(r[1]/total*100).toFixed(0):0)+'%</u></div>';
+  }).join('');
+}
+
+function paintTypes(list){
+  var map={};
+  list.forEach(function(d){
+    var k=d.type||'未分类';
+    if(!map[k]) map[k]={n:0,cid:0};
+    map[k].n++; map[k].cid+=d.n;
+  });
+  var keys=Object.keys(map).sort(function(x,y){return map[y].cid-map[x].cid;});
+  var mx=1; keys.forEach(function(k){ if(map[k].n>mx) mx=map[k].n; });
+  var totalCid=sum(list,'n')||1;
+  if(!keys.length){ document.getElementById('trows').innerHTML='<div class="empty">没有数据</div>'; return; }
+  document.getElementById('trows').innerHTML = keys.map(function(k){
+    var cls = k==='仿真人'?'ai':(k==='动态漫'?'man':'');
+    return '<div class="trow"><span class="tg '+cls+'">'+esc(k)+'</span>'+
+      '<span class="mini"><i style="width:'+Math.round(map[k].n/mx*100)+'%"></i></span>'+
+      '<span class="cnt">'+map[k].n+' 部 · '+map[k].cid+' 条 · '+Math.round(map[k].cid/totalCid*100)+'%</span></div>';
+  }).join('');
+}
+
+function paintHealth(list){
+  var noBid=list.filter(function(d){return !d.bid;}).length;
+  var noDay=list.filter(function(d){return !d.online;}).length;
+  var noType=list.filter(function(d){return !d.type;}).length;
+  var noAw=list.filter(function(d){return !d.aweme;}).length;
+  function row(name,n,cls){
+    var v = n ? ('<b class="'+cls+'">'+n+' 部</b>') : '<b class="ok">齐全</b>';
+    var c = n ? (cls==='bad'?'#fb7185':(cls==='warn'?'#fbbf24':'#64748b')) : '#34d399';
+    return '<div class="hrow"><i class="dot" style="background:'+c+'"></i>'+
+      '<span>'+name+'</span>'+v+'</div>';
+  }
+  document.getElementById('hrows').innerHTML =
+    row('缺 bid', noBid, 'bad')+row('缺上线日期', noDay, 'warn')+
+    row('缺体裁', noType, 'warn')+row('缺抖音作品 id', noAw, 'mute');
+}
+
+function paintNew(list){
+  var arr=list.filter(function(d){return d.fresh;}).sort(function(x,y){return y.n-x.n;});
+  document.getElementById('nb').textContent=arr.length+' 部';
+  if(!arr.length){
+    document.getElementById('nwrap').innerHTML='<div class="empty">本轮没有新进的剧</div>';
+    return;
+  }
+  document.getElementById('nwrap').innerHTML = arr.map(function(d){
+    return '<div class="nitem"><div class="t" title="'+esc(d.name)+'">'+esc(d.name)+'</div>'+
+      '<div class="m"><em>'+d.n+' 条</em><span>'+(d.online||'上线未知')+'</span>'+
+      '<span>'+(d.type||'未分类')+'</span>'+
+      '<span style="cursor:pointer;text-decoration:underline" data-copy="'+esc(allCids(d).join(' '))+'">复制 CID</span></div></div>';
+  }).join('');
+}
+
+function paintTable(list){
+  var total=sum(list,'n'), mx=1;
+  list.forEach(function(d){ if(d.n>mx) mx=d.n; });
+  var arr=list.slice().sort(function(x,y){
+    if(sortK==='name'){ var a=x.name,b=y.name; return (a>b?1:a<b?-1:0)*(asc?1:-1); }
+    return ((x[sortK]||0)-(y[sortK]||0))*(asc?1:-1);
+  });
+  var h='';
+  arr.forEach(function(d,i){
+    var pct = total? (d.n/total*100) : 0;
+    var cls = d.type==='仿真人'?'ai':(d.type==='动态漫'?'man':'');
+    h+='<tr class="main'+(opened[i]?' open':'')+'" data-i="'+i+'">'+
+      '<td style="color:#5d6a86">'+(i+1)+'</td>'+
+      '<td class="nm"><div class="t">'+esc(d.name)+'</div><div class="ts">'+
+        '<span class="tag '+cls+'">'+esc(d.type||'未分类')+'</span>'+
+        (d.fresh?'<span class="tag nw">本轮新增</span>':'')+
+        '<span class="tag up">'+(d.online?esc(d.online):'上线未知')+'</span>'+
+        '<span class="tag">分 '+d.score+'</span>'+
+      '</div></td>'+
+      '<td>'+(d.bid?'<code data-copy="'+esc(d.bid)+'">'+esc(d.bid)+'</code>':'<span style="color:#3f4a63">—</span>')+
+        (d.aweme?'<div style="margin-top:3px"><code class="aw" data-copy="'+esc(d.aweme)+'">'+esc(d.aweme)+'</code></div>':'')+'</td>'+
+      '<td class="num">'+d.n+'</td>'+
+      '<td><span style="color:'+CLR.t1000+';font-weight:600">'+d.t1000+'</span>'+
+        '<span style="color:#3f4a63">/</span><span style="color:'+CLR.t500+';font-weight:600">'+d.t500+'</span>'+
+        '<span style="color:#3f4a63">/</span><span style="color:'+CLR.t300+';font-weight:600">'+d.t300+'</span>'+
+        '<span style="color:#3f4a63">/</span><span style="color:#9aa7c0">'+d.t100+'</span>'+
+        '<div style="font-size:9.5px;color:#4d5872;white-space:nowrap">≥1000 · ≥500 · ≥300 · 其余</div></td>'+
+      '<td><span class="mini2"><i style="width:'+Math.round(d.n/mx*100)+'%"></i></span></td>'+
+      '<td class="pct">'+pct.toFixed(1)+'%</td></tr>';
+    if(opened[i]){
+      var rows='';
+      [[1000,'≥1000'],[500,'≥500'],[300,'≥300'],[100,'仅≥100']].forEach(function(t){
+        var cs=d.cids[t[0]]||[]; if(!cs.length) return;
+        rows+='<div class="drow"><div class="k">'+t[1]+'</div><div class="cs">'+
+          cs.map(function(c){return '<code data-copy="'+c+'">'+c+'</code>';}).join('')+'</div></div>';
+      });
+      var btns=[[1000,'≥1000'],[500,'≥500'],[300,'≥300'],[100,'仅≥100']].filter(function(t){
+        return (d.cids[t[0]]||[]).length;
+      }).map(function(t){
+        return '<button class="btn" data-copy="'+d.cids[t[0]].join(' ')+'">复制 '+t[1]+'（'+d.cids[t[0]].length+'）</button>';
+      }).join('');
+      h+='<tr class="det"><td></td><td colspan="6"><div class="dbox">'+
+        '<div class="dmeta"><span>bid <b>'+(d.bid?esc(d.bid):'未取到')+'</b></span>'+
+        '<span>作品 id <b>'+(d.aweme?esc(d.aweme):'未取到')+'</b></span>'+
+        '<span>上线 <b>'+(d.online||'未知')+'</b></span>'+
+        '<span>体裁 <b>'+(d.type||'未分类')+'</b></span>'+
+        '<span>共 <b>'+d.n+'</b> 条</span></div>'+
+        rows+
+        '<div class="dacts"><button class="btn pri" data-copy="'+allCids(d).join(' ')+'">复制全部 CID（'+d.n+'）</button>'+btns+'</div>'+
+        '</div></td></tr>';
+    }
+  });
+  document.getElementById('tb').innerHTML=h;
+  document.getElementById('tempty').innerHTML = arr.length? '' : '<div class="empty">当前筛选条件下没有剧</div>';
+  document.getElementById('cnt').textContent='共 '+arr.length+' / '+DATA.length+' 部';
+}
+
+function refresh(){
+  var list=filtered();
+  paintKpi(list); paintBars(list); paintDonut(list);
+  paintTiers(list); paintTypes(list); paintHealth(list);
+  paintNew(list); paintTable(list);
+}
+
+document.addEventListener('click',function(ev){
+  var cp=ev.target.closest('[data-copy]');
+  if(cp){
+    ev.stopPropagation();
+    var v=cp.dataset.copy||'';
+    copy(v, v.length>44 ? (v.split(/\s+/).length+' 条 CID') : v);
+    return;
+  }
+  var tr=ev.target.closest('tr.main');
+  if(tr){ opened[tr.dataset.i]=!opened[tr.dataset.i]; refresh(); }
+});
+document.querySelectorAll('th.s').forEach(function(th){
+  th.addEventListener('click',function(){
+    var k=th.dataset.k;
+    if(sortK===k) asc=!asc; else { sortK=k; asc=(k==='name'); }
+    document.querySelectorAll('th.s .ar').forEach(function(x){x.textContent='↕';});
+    var ar=th.querySelector('.ar'); if(ar) ar.textContent=asc?'↑':'↓';
+    refresh();
+  });
+});
+['q','fty','f1','f2','fmin','fnew'].forEach(function(id){
+  var e=document.getElementById(id);
+  e.addEventListener('input',refresh); e.addEventListener('change',refresh);
+});
+document.getElementById('exp').addEventListener('click',function(){
+  var rows=[['剧名','bid','抖音作品id','上线日期','体裁','素材条数','>=1000','>=500','>=300','仅>=100','综合分','全部CID']];
+  filtered().forEach(function(d){
+    rows.push([d.name,d.bid,d.aweme,d.online,d.type,d.n,d.t1000,d.t500,d.t300,d.t100,d.score,allCids(d).join(' ')]);
+  });
+  var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='素材剧目看板_2026-12-10-05-52-46.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function(){a.remove();},2000);
+  toast('已导出 CSV');
+});
+refresh();
+</script></body></html>
