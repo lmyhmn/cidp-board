@@ -3,7 +3,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>素材剧目看板 2026-12-11 10:01:06</title>
+<title>素材剧目看板 2026-12-11 10:54:15</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -120,7 +120,7 @@ code:hover{border-color:rgba(34,211,238,.55);color:#e6f9ff}
 <div class="wrap">
   <div class="top">
     <div class="ttl"><span class="dot"></span>素材剧目看板</div>
-    <div class="meta">快照 <b>2026-12-11 10:01:06</b> · 共 <b>64</b> 部 / <b id="mCid">0</b> 条 CID · 市场库 <b>60</b> 条 · 已做名单 <b>0</b> 条</div>
+    <div class="meta">快照 <b>2026-12-11 10:54:15</b> · 共 <b>64</b> 部 / <b id="mCid">0</b> 条 CID · 市场库 <b>60</b> 条 · 已做名单 <b>0</b> 条</div>
   </div>
 
   <div class="tools">
@@ -373,7 +373,7 @@ document.getElementById('exp').addEventListener('click',function(){
   var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='素材剧目看板_'+"2026-12-11 10:01:06".replace(/[: ]/g,'-')+'.csv';
+  a.download='素材剧目看板_'+"2026-12-11 10:54:15".replace(/[: ]/g,'-')+'.csv';
   document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},2000);
   toast('已导出 CSV');
 });
