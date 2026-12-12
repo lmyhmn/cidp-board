@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>消耗巡检 2026-12-13 01:43</title>
+<title>消耗巡检 2026-12-13 02:45</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#07090f;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);
@@ -81,7 +81,7 @@ tr:hover{background:rgba(255,255,255,.035)}
 <div class="wrap">
   <div class="top">
     <div class="ttl"><span class="dot"></span>消耗巡检</div>
-    <div class="meta">数据时间 <b>2026-12-13 01:43</b> · 工号 <b>H1143</b> · 口径 <b>今天</b> · 快照 2026-12-13 01:43:43</div>
+    <div class="meta">数据时间 <b>2026-12-13 02:45</b> · 工号 <b>H1143</b> · 口径 <b>今天</b> · 快照 2026-12-13 02:45:22</div>
   </div>
 
   <div class="kpis">
@@ -89,7 +89,7 @@ tr:hover{background:rgba(255,255,255,.035)}
     <div class="kp"><i>≥100</i><b>1</b></div><div class="kp"><i>≥300</i><b>1</b></div><div class="kp"><i>≥500</i><b>1</b></div><div class="kp"><i>≥1000</i><b>1</b></div><div class="kp"><i>≥20000</i><b>0</b></div>
     <div class="kp up"><i>本轮新增</i><b>0</b></div>
     <div class="kp up"><i>本轮破档</i><b>0</b></div>
-    <div class="kp"><i>基线</i><b style="font-size:12px">2026-12-13 01:16</b></div>
+    <div class="kp"><i>基线</i><b style="font-size:12px">2026-12-13 01:43</b></div>
   </div>
 
   
@@ -217,7 +217,7 @@ document.getElementById('exp').addEventListener('click',function(){
   var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='消耗巡检_'+("2026-12-13 01:43:43").replace(/[: ]/g,'-')+'.csv';
+  a.download='消耗巡检_'+("2026-12-13 02:45:22").replace(/[: ]/g,'-')+'.csv';
   document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},2000);
   toast('已导出 CSV');
 });
