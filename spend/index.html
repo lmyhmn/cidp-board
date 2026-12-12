@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消耗巡检 2026-12-13 01:43</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#07090f;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);
+ --tx:#e8edf8;--tx2:#9aa7c0;--tx3:#66738f;--cy:#22d3ee;--gr:#34d399;--am:#fbbf24;--rd:#fb7185;--pu:#a78bfa}
+body{margin:0;background:var(--bg);color:var(--tx);
+ font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ background-image:radial-gradient(700px 340px at 4% -8%,rgba(251,191,36,.12),transparent 60%),
+   radial-gradient(680px 320px at 98% -6%,rgba(34,211,238,.12),transparent 58%);
+ background-attachment:fixed;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.ttl{font-size:19px;font-weight:700;display:flex;align-items:center;gap:9px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--am);flex:none;
+ box-shadow:0 0 0 0 rgba(251,191,36,.6);animation:pl 2.2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(251,191,36,.55)}70%{box-shadow:0 0 0 10px rgba(251,191,36,0)}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
+.meta{font-size:12px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.meta b{color:var(--tx2);font-weight:600}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.kp{border:1px solid var(--line);border-radius:11px;padding:8px 13px;background:rgba(255,255,255,.04);min-width:88px}
+.kp i{display:block;font-style:normal;font-size:11px;color:var(--tx3);margin-bottom:2px}
+.kp b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.kp.hi b{color:#7dd3fc}
+.kp.up b{color:#6ee7b7}
+.tools{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+ padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(11,14,22,.93);
+ border:1px solid var(--line);backdrop-filter:blur(10px)}
+.tools input[type=text]{flex:1 1 220px;min-width:170px;height:34px;border-radius:9px;
+ border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);padding:0 11px;font-size:13px;outline:none}
+.tools input[type=text]:focus{border-color:rgba(251,191,36,.5);box-shadow:0 0 0 3px rgba(251,191,36,.1)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.03)}
+.seg b{padding:0 10px;height:34px;line-height:34px;font-size:12.5px;font-weight:500;color:var(--tx2);cursor:pointer;user-select:none}
+.seg b+b{border-left:1px solid var(--line2)}
+.seg b.on{background:linear-gradient(180deg,rgba(251,191,36,.22),rgba(167,139,250,.16));color:#fff;font-weight:600}
+.btn{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+ color:var(--tx);font-size:12.5px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(251,191,36,.5);color:#fff}
+.btn.pri{background:linear-gradient(180deg,rgba(251,191,36,.26),rgba(245,158,11,.2));border-color:rgba(251,191,36,.4);color:#fff8e6}
+.tbwrap{border:1px solid var(--line);border-radius:13px;overflow:auto;background:rgba(255,255,255,.02)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line2);white-space:nowrap}
+th{font-size:11.5px;color:var(--tx3);font-weight:600;background:rgba(255,255,255,.035);cursor:pointer;user-select:none}
+th:hover{color:var(--am)}
+th .ar{font-size:10px;color:#4b5670;margin-left:3px}
+th.r,td.r{text-align:right}
+td.name{white-space:normal;min-width:180px;max-width:330px;color:#eef2fb;font-weight:500}
+td.cid{font:12px/1.5 ui-monospace,Menlo,monospace;color:#c7d2e8;cursor:pointer}
+td.cid:hover{color:#7dd3fc}
+tr:hover{background:rgba(255,255,255,.035)}
+.tg{font-size:11px;font-weight:600;padding:0 7px;line-height:18px;border-radius:5px;display:inline-block;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.t1000{background:rgba(251,113,133,.16);color:#fda4af;border-color:rgba(251,113,133,.3)}
+.t500{background:rgba(251,191,36,.16);color:#fcd34d;border-color:rgba(251,191,36,.3)}
+.t300{background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.3)}
+.t100{background:rgba(96,165,250,.15);color:#93c5fd;border-color:rgba(96,165,250,.28)}
+.t0{background:rgba(148,163,184,.14);color:#cbd5e1;border-color:rgba(148,163,184,.24)}
+.ch{font-size:11.5px;font-weight:600}
+.ch.new{color:#6ee7b7}.ch.up{color:#fcd34d}.ch.down{color:#fda4af}.ch.same{color:#4b5670}
+.empty{color:var(--tx3);font-size:12.5px;padding:18px;border:1px dashed var(--line);border-radius:11px;text-align:center}
+.stars{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-bottom:14px}
+.st{border:1px solid rgba(251,113,133,.28);border-radius:12px;padding:10px 12px;
+ background:linear-gradient(180deg,rgba(251,113,133,.1),rgba(255,255,255,.02))}
+.st-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.st-h b{font-size:13.5px;color:#fff1f3;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.st-c{font:11.5px/1.6 ui-monospace,Menlo,monospace;color:#c7d2e8;margin-top:3px;cursor:pointer}
+.st-c:hover{color:#7dd3fc}
+.st-k{font-size:11.5px;color:var(--tx3);margin-top:5px}
+.st-t{margin-top:7px;display:flex;flex-wrap:wrap;align-items:center;gap:3px;font-size:10.5px}
+.st-t i{font-style:normal;background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.26);
+ border-radius:4px;padding:0 5px;line-height:16px;font-variant-numeric:tabular-nums}
+.st-t span{color:#4b5670}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+ background:rgba(18,24,38,.96);border:1px solid rgba(251,191,36,.4);color:#fff8e6;padding:9px 16px;
+ border-radius:10px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:700px){.wrap{padding:12px 10px 50px}.kpis{gap:6px}.kp{padding:6px 10px;min-width:74px}}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <div class="ttl"><span class="dot"></span>消耗巡检</div>
+    <div class="meta">数据时间 <b>2026-12-13 01:43</b> · 工号 <b>H1143</b> · 口径 <b>今天</b> · 快照 2026-12-13 01:43:43</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kp hi"><i>素材总数</i><b>1</b></div>
+    <div class="kp"><i>≥100</i><b>1</b></div><div class="kp"><i>≥300</i><b>1</b></div><div class="kp"><i>≥500</i><b>1</b></div><div class="kp"><i>≥1000</i><b>1</b></div><div class="kp"><i>≥20000</i><b>0</b></div>
+    <div class="kp up"><i>本轮新增</i><b>0</b></div>
+    <div class="kp up"><i>本轮破档</i><b>0</b></div>
+    <div class="kp"><i>基线</i><b style="font-size:12px">2026-12-13 01:16</b></div>
+  </div>
+
+  
+
+  <div class="tools">
+    <input type="text" id="q" placeholder="搜剧名 / CID / bid">
+    <div class="seg" id="tf">
+      <b data-f="all" class="on">全部</b><b data-f="chg">只看有变化</b><b data-f="new">只看新增</b><b data-f="up">只看破档</b>
+    </div>
+    <div class="seg" id="tt">
+      <b data-t="0" class="on">全档位</b><b data-t="20000">≥20000</b><b data-t="1000">≥1000</b><b data-t="500">≥500</b><b data-t="300">≥300</b><b data-t="100">≥100</b>
+    </div>
+    <button class="btn" id="exp">导出 CSV</button>
+    <button class="btn pri" id="allcopy">复制全部 CID</button>
+  </div>
+
+  <div class="tbwrap">
+    <table>
+      <thead><tr>
+        <th data-k="name">剧名<span class="ar">↕</span></th>
+        <th data-k="cid">CID<span class="ar">↕</span></th>
+        <th class="r" data-k="t">当前档<span class="ar">↓</span></th>
+        <th class="r" data-k="pv">基线档<span class="ar">↕</span></th>
+        <th data-k="ch">变化<span class="ar">↕</span></th>
+        <th>bid</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div id="tempty"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var D = [{"cid":"abd0ef239c0be901af9ef69c68f30e14","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":1000,"pv":1000}];
+var opened = {}, sortK = 't', asc = false, f = 'all', tf = 0;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');
+  clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},1600);}
+function copy(v,tip){
+  var ok=false;
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v);ok=true;} }catch(e){}
+  if(!ok){var a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();
+    try{document.execCommand('copy');}catch(e){}a.remove();}
+  toast(tip||'已复制');
+}
+function chOf(d){
+  if(d.t===0) return {k:'zero',t:'未验到',cls:'same'};
+  if(d.pv===-1) return {k:'new',t:'新增',cls:'new'};
+  if(d.t>d.pv) return {k:'up',t:'↑ 破档',cls:'up'};
+  if(d.t<d.pv) return {k:'down',t:'↓ 掉档',cls:'down'};
+  return {k:'same',t:'持平',cls:'same'};
+}
+function tierCls(t){return t>=1000?'t1000':(t>=500?'t500':(t>=300?'t300':(t>=100?'t100':'t0')));}
+function match(d){
+  var q=String(document.getElementById('q').value||'').trim().toLowerCase();
+  if(q && (d.name+' '+d.cid+' '+d.bid).toLowerCase().indexOf(q)<0) return false;
+  var c=chOf(d);
+  if(f==='chg' && (c.k==='same'||c.k==='zero')) return false;
+  if(f==='new' && c.k!=='new') return false;
+  if(f==='up' && c.k!=='up') return false;
+  if(tf && !(d.t>=tf)) return false;
+  return true;
+}
+function filtered(){
+  var a=D.filter(match);
+  a.sort(function(x,y){
+    var u=x[sortK],v=y[sortK];
+    if(typeof u==='string'||typeof v==='string'){u=String(u==null?'':u);v=String(v==null?'':v);
+      return asc?(u>v?1:-1):(u<v?1:-1);}
+    u=(u==null?-1:u);v=(v==null?-1:v);
+    return asc?u-v:v-u;
+  });
+  return a;
+}
+function paint(){
+  var a=filtered(), h='';
+  a.forEach(function(d){
+    var c=chOf(d);
+    h+='<tr><td class="name">'+esc(d.name||'（未命名）')+'</td>'+
+      '<td class="cid" data-copy="'+esc(d.cid)+'">'+esc(d.cid)+'</td>'+
+      '<td class="r"><span class="tg '+tierCls(d.t)+'">'+(d.t?'≥'+d.t:'—')+'</span></td>'+
+      '<td class="r">'+(d.pv===-1?'<span class="tg t0">新增</span>':(d.pv?'≥'+d.pv:'—'))+'</td>'+
+      '<td><span class="ch '+c.cls+'">'+c.t+'</span></td>'+
+      '<td class="cid" '+(d.bid?'data-copy="'+esc(d.bid)+'"':'')+'>'+(d.bid?esc(d.bid):'—')+'</td></tr>';
+  });
+  document.getElementById('tb').innerHTML=h;
+  document.getElementById('tempty').innerHTML=a.length?'':'<div class="empty" style="margin-top:12px">当前条件下没有素材</div>';
+}
+document.addEventListener('click',function(ev){
+  var cp=ev.target.closest('[data-copy]');
+  if(cp){var v=cp.getAttribute('data-copy')||'';copy(v,v.length>50?(v.split(/\s+/).filter(Boolean).length+' 条 CID 已复制'):'已复制');}
+});
+document.querySelectorAll('th[data-k]').forEach(function(th){
+  th.addEventListener('click',function(){
+    var k=th.getAttribute('data-k');
+    if(sortK===k) asc=!asc; else {sortK=k;asc=(k==='name'||k==='cid'||k==='ch');}
+    document.querySelectorAll('th .ar').forEach(function(x){x.textContent='↕';});
+    var ar=th.querySelector('.ar'); if(ar) ar.textContent=asc?'↑':'↓';
+    paint();
+  });
+});
+document.getElementById('tf').addEventListener('click',function(ev){
+  var b=ev.target.closest('b[data-f]'); if(!b) return;
+  f=b.getAttribute('data-f');
+  this.querySelectorAll('b').forEach(function(x){x.classList.toggle('on',x===b);});
+  paint();
+});
+document.getElementById('tt').addEventListener('click',function(ev){
+  var b=ev.target.closest('b[data-t]'); if(!b) return;
+  tf=Number(b.getAttribute('data-t'))||0;
+  this.querySelectorAll('b').forEach(function(x){x.classList.toggle('on',x===b);});
+  paint();
+});
+document.getElementById('q').addEventListener('input',paint);
+document.getElementById('allcopy').addEventListener('click',function(){
+  var a=filtered(); var v=a.map(function(d){return d.cid;});
+  copy(v.join(' '),'已复制 '+a.length+' 条 CID');
+});
+document.getElementById('exp').addEventListener('click',function(){
+  var rows=[['剧名','CID','当前档','基线档','变化','bid']];
+  filtered().forEach(function(d){var c=chOf(d);
+    rows.push([d.name,d.cid,(d.t?'≥'+d.t:'—'),(d.pv===-1?'新增':(d.pv?'≥'+d.pv:'—')),c.t,d.bid]);});
+  var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='消耗巡检_'+("2026-12-13 01:43:43").replace(/[: ]/g,'-')+'.csv';
+  document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},2000);
+  toast('已导出 CSV');
+});
+paint();
+</script></body></html>
