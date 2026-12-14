@@ -2,7 +2,7 @@
 <html lang="zh-CN"><head><meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>消耗巡检 2026-12-14 19:19</title>
+<title>消耗巡检 2026-12-14 20:19</title>
 <style>
 *{box-sizing:border-box}
 :root{--bg:#07090f;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);
@@ -81,15 +81,15 @@ tr:hover{background:rgba(255,255,255,.035)}
 <div class="wrap">
   <div class="top">
     <div class="ttl"><span class="dot"></span>消耗巡检</div>
-    <div class="meta">数据时间 <b>2026-12-14 19:19</b> · 工号 <b>H1143</b> · 口径 <b>今天</b> · 快照 2026-12-14 19:19:15</div>
+    <div class="meta">数据时间 <b>2026-12-14 20:19</b> · 工号 <b>H1143</b> · 口径 <b>今天</b> · 快照 2026-12-14 20:19:51</div>
   </div>
 
   <div class="kpis">
     <div class="kp hi"><i>素材总数</i><b>7</b></div>
     <div class="kp"><i>≥100</i><b>7</b></div><div class="kp"><i>≥100000</i><b>0</b></div>
-    <div class="kp up"><i>本轮新增</i><b>1</b></div>
+    <div class="kp up"><i>本轮新增</i><b>0</b></div>
     <div class="kp up"><i>本轮破档</i><b>0</b></div>
-    <div class="kp"><i>基线</i><b style="font-size:12px">2026-12-14 18:18</b></div>
+    <div class="kp"><i>基线</i><b style="font-size:12px">2026-12-14 19:19</b></div>
   </div>
 
   <div style="margin-bottom:14px">
@@ -128,7 +128,7 @@ tr:hover{background:rgba(255,255,255,.035)}
 </div>
 <div class="toast" id="toast"></div>
 <script>
-var D = [{"cid":"439e26b53aabd657781f98b469fd995f","name":"十二年家宴，厘清多年往来权责","bid":"7714144797950217240","t":100,"pv":100},{"cid":"abd0ef239c0be901af9ef69c68f30e14","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":100,"pv":100},{"cid":"30f667d308c411943c8aa34a3fad14a8","name":"车轮碾过的婚约","bid":"7715368860454489150","t":100,"pv":100},{"cid":"3b81afd9a8a5a2d74710a7b3cb4a8eb6","name":"妹妹心声是曲库，魔丸哥哥在线护","bid":"7714587050543959065","t":100,"pv":100},{"cid":"3778771c0c64b73ced9f1626f404655e","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":100,"pv":100},{"cid":"b8b8c9995b5a184a4fab7e367529f4c3","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":100,"pv":100},{"cid":"73da47671f0a19f6213ad72bc7bf7ae7","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":100,"pv":-1}];
+var D = [{"cid":"abd0ef239c0be901af9ef69c68f30e14","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":100,"pv":100},{"cid":"30f667d308c411943c8aa34a3fad14a8","name":"车轮碾过的婚约","bid":"7715368860454489150","t":100,"pv":100},{"cid":"3b81afd9a8a5a2d74710a7b3cb4a8eb6","name":"妹妹心声是曲库，魔丸哥哥在线护","bid":"7714587050543959065","t":100,"pv":100},{"cid":"b8b8c9995b5a184a4fab7e367529f4c3","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":100,"pv":100},{"cid":"3778771c0c64b73ced9f1626f404655e","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":100,"pv":100},{"cid":"439e26b53aabd657781f98b469fd995f","name":"十二年家宴，厘清多年往来权责","bid":"7714144797950217240","t":100,"pv":100},{"cid":"73da47671f0a19f6213ad72bc7bf7ae7","name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","t":100,"pv":100}];
 var opened = {}, sortK = 't', asc = false, f = 'all', tf = 0;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -222,7 +222,7 @@ document.getElementById('exp').addEventListener('click',function(){
   var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   var a=document.createElement('a');
   a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='消耗巡检_'+("2026-12-14 19:19:15").replace(/[: ]/g,'-')+'.csv';
+  a.download='消耗巡检_'+("2026-12-14 20:19:51").replace(/[: ]/g,'-')+'.csv';
   document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},2000);
   toast('已导出 CSV');
 });
