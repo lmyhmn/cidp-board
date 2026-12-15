@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>消耗巡检 2026-12-15 08:57</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#07090f;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);
+ --tx:#e8edf8;--tx2:#9aa7c0;--tx3:#66738f;--cy:#22d3ee;--gr:#34d399;--am:#fbbf24;--rd:#fb7185;--pu:#a78bfa}
+body{margin:0;background:var(--bg);color:var(--tx);
+ font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+ background-image:radial-gradient(700px 340px at 4% -8%,rgba(251,191,36,.12),transparent 60%),
+   radial-gradient(680px 320px at 98% -6%,rgba(34,211,238,.12),transparent 58%);
+ background-attachment:fixed;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+.ttl{font-size:19px;font-weight:700;display:flex;align-items:center;gap:9px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--am);flex:none;
+ box-shadow:0 0 0 0 rgba(251,191,36,.6);animation:pl 2.2s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(251,191,36,.55)}70%{box-shadow:0 0 0 10px rgba(251,191,36,0)}100%{box-shadow:0 0 0 0 rgba(251,191,36,0)}}
+.meta{font-size:12px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.meta b{color:var(--tx2);font-weight:600}
+.kpis{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:13px}
+.kp{border:1px solid var(--line);border-radius:11px;padding:8px 13px;background:rgba(255,255,255,.04);min-width:88px}
+.kp i{display:block;font-style:normal;font-size:11px;color:var(--tx3);margin-bottom:2px}
+.kp b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.kp.hi b{color:#7dd3fc}
+.kp.up b{color:#6ee7b7}
+.tools{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+ padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(11,14,22,.93);
+ border:1px solid var(--line);backdrop-filter:blur(10px)}
+.tools input[type=text]{flex:1 1 220px;min-width:170px;height:34px;border-radius:9px;
+ border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);padding:0 11px;font-size:13px;outline:none}
+.tools input[type=text]:focus{border-color:rgba(251,191,36,.5);box-shadow:0 0 0 3px rgba(251,191,36,.1)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.03)}
+.seg b{padding:0 10px;height:34px;line-height:34px;font-size:12.5px;font-weight:500;color:var(--tx2);cursor:pointer;user-select:none}
+.seg b+b{border-left:1px solid var(--line2)}
+.seg b.on{background:linear-gradient(180deg,rgba(251,191,36,.22),rgba(167,139,250,.16));color:#fff;font-weight:600}
+.btn{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.05);
+ color:var(--tx);font-size:12.5px;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:rgba(251,191,36,.5);color:#fff}
+.btn.pri{background:linear-gradient(180deg,rgba(251,191,36,.26),rgba(245,158,11,.2));border-color:rgba(251,191,36,.4);color:#fff8e6}
+.tbwrap{border:1px solid var(--line);border-radius:13px;overflow:auto;background:rgba(255,255,255,.02)}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line2);white-space:nowrap}
+th{font-size:11.5px;color:var(--tx3);font-weight:600;background:rgba(255,255,255,.035);cursor:pointer;user-select:none}
+th:hover{color:var(--am)}
+th .ar{font-size:10px;color:#4b5670;margin-left:3px}
+th.r,td.r{text-align:right}
+td.name{white-space:normal;min-width:180px;max-width:330px;color:#eef2fb;font-weight:500}
+td.cid{font:12px/1.5 ui-monospace,Menlo,monospace;color:#c7d2e8;cursor:pointer}
+td.cid:hover{color:#7dd3fc}
+tr:hover{background:rgba(255,255,255,.035)}
+.tg{font-size:11px;font-weight:600;padding:0 7px;line-height:18px;border-radius:5px;display:inline-block;border:1px solid transparent;font-variant-numeric:tabular-nums}
+.t1000{background:rgba(251,113,133,.16);color:#fda4af;border-color:rgba(251,113,133,.3)}
+.t500{background:rgba(251,191,36,.16);color:#fcd34d;border-color:rgba(251,191,36,.3)}
+.t300{background:rgba(167,139,250,.16);color:#c4b5fd;border-color:rgba(167,139,250,.3)}
+.t100{background:rgba(96,165,250,.15);color:#93c5fd;border-color:rgba(96,165,250,.28)}
+.t0{background:rgba(148,163,184,.14);color:#cbd5e1;border-color:rgba(148,163,184,.24)}
+.ch{font-size:11.5px;font-weight:600}
+.ch.new{color:#6ee7b7}.ch.up{color:#fcd34d}.ch.down{color:#fda4af}.ch.same{color:#4b5670}
+.empty{color:var(--tx3);font-size:12.5px;padding:18px;border:1px dashed var(--line);border-radius:11px;text-align:center}
+.stars{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-bottom:14px}
+.st{border:1px solid rgba(251,113,133,.28);border-radius:12px;padding:10px 12px;
+ background:linear-gradient(180deg,rgba(251,113,133,.1),rgba(255,255,255,.02))}
+.st-h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.st-h b{font-size:13.5px;color:#fff1f3;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}
+.st-c{font:11.5px/1.6 ui-monospace,Menlo,monospace;color:#c7d2e8;margin-top:3px;cursor:pointer}
+.st-c:hover{color:#7dd3fc}
+.st-k{font-size:11.5px;color:var(--tx3);margin-top:5px}
+.st-t{margin-top:7px;display:flex;flex-wrap:wrap;align-items:center;gap:3px;font-size:10.5px}
+.st-t i{font-style:normal;background:rgba(251,191,36,.14);color:#fcd34d;border:1px solid rgba(251,191,36,.26);
+ border-radius:4px;padding:0 5px;line-height:16px;font-variant-numeric:tabular-nums}
+.st-t span{color:#4b5670}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
+ background:rgba(18,24,38,.96);border:1px solid rgba(251,191,36,.4);color:#fff8e6;padding:9px 16px;
+ border-radius:10px;font-size:12.5px;opacity:0;pointer-events:none;transition:.2s;z-index:99}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(max-width:700px){.wrap{padding:12px 10px 50px}.kpis{gap:6px}.kp{padding:6px 10px;min-width:74px}}
+</style></head><body>
+<div class="wrap">
+  <div class="top">
+    <div class="ttl"><span class="dot"></span>消耗巡检</div>
+    <div class="meta">数据时间 <b>2026-12-15 08:57</b> · 工号 <b>H1143</b> · 口径 <b>今天</b> · 快照 2026-12-15 08:57:16</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kp hi"><i>素材总数</i><b>148</b></div>
+    <div class="kp"><i>≥100</i><b>146</b></div><div class="kp"><i>≥300</i><b>43</b></div><div class="kp"><i>≥500</i><b>21</b></div><div class="kp"><i>≥1000</i><b>12</b></div><div class="kp"><i>≥10000</i><b>1</b></div>
+    <div class="kp up"><i>本轮新增</i><b>24</b></div>
+    <div class="kp up"><i>本轮破档</i><b>13</b></div>
+    <div class="kp"><i>基线</i><b style="font-size:12px">2026-12-15 07:48</b></div>
+  </div>
+
+  <div style="margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:8px;margin:0 0 4px;font-size:14.5px;font-weight:600;color:#fff1f3">🔥 破万追踪
+      <em style="font-style:normal;font-size:11.5px;font-weight:600;color:#fda4af;background:rgba(251,113,133,.14);border:1px solid rgba(251,113,133,.28);border-radius:999px;padding:0 8px;line-height:18px">12</em></div>
+    <div style="font-size:11.5px;color:#66738f;margin:0 0 9px 2px">已过万的素材每轮自动往上再探一级（1万→3万→5万→10万→30万），盯到它不涨为止；轨迹是它走过的档位</div>
+    <div class="stars"><div class="st"><div class="st-h"><b>高智缅因：系统助力我的直播路</b><span class="tg t1000">本轮没召回</span></div><div class="st-c" data-copy="abd0ef239c0be901af9ef69c68f30e14">abd0ef239c0be901af9ef69c68f30e14</div><div class="st-k">历史最高 ≥50000 · 首次破万 2026/12/13 11:40:17 · 又涨 8 次</div><div class="st-t"><i>≥20000</i><span>→</span><i>≥30000</i><span>→</span><i>≥20000</i><span>→</span><i>≥50000</i><span>→</span><i>≥20000</i><span>→</span><i>≥300</i><span>→</span><i>≥500</i><span>→</span><i>≥1000</i><span>→</span><i>≥100</i></div></div><div class="st"><div class="st-h"><b>听你所言，走我所愿</b><span class="tg t1000">本轮没召回</span></div><div class="st-c" data-copy="94227e926d2acd1699797e3727061499">94227e926d2acd1699797e3727061499</div><div class="st-k">历史最高 ≥30000 · 首次破万 2026/12/14 23:48:37 · 又涨 0 次</div><div class="st-t"><i>≥30000</i></div></div><div class="st"><div class="st-h"><b>一针春回</b><span class="tg t1000">本轮没召回</span></div><div class="st-c" data-copy="fe533731aebeb61e1e71459b690e0fbd">fe533731aebeb61e1e71459b690e0fbd</div><div class="st-k">历史最高 ≥30000 · 首次破万 2026/12/14 23:48:37 · 又涨 0 次</div><div class="st-t"><i>≥30000</i></div></div><div class="st"><div class="st-h"><b>铁牛的滚烫人生</b><span class="tg t1000">本轮没召回</span></div><div class="st-c" data-copy="2e74a99805ec5ba1a6dadf4438912b63">2e74a99805ec5ba1a6dadf4438912b63</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/14 22:25:48 · 又涨 0 次</div><div class="st-t"><i>≥10000</i></div></div><div class="st"><div class="st-h"><b>全网都在找我老公</b><span class="tg t1000">本轮没召回</span></div><div class="st-c" data-copy="0257ab0c4a7b3eefa862e467884a88f2">0257ab0c4a7b3eefa862e467884a88f2</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/14 22:25:48 · 又涨 0 次</div><div class="st-t"><i>≥10000</i></div></div><div class="st"><div class="st-h"><b>高速拉红通，堂哥挡路罚款</b><span class="tg t1000">当前 ≥500</span></div><div class="st-c" data-copy="9fe715f42e0850a9cb6485c0f640f0a6">9fe715f42e0850a9cb6485c0f640f0a6</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/14 22:25:48 · 又涨 2 次</div><div class="st-t"><i>≥10000</i><span>→</span><i>≥300</i><span>→</span><i>≥500</i></div></div><div class="st"><div class="st-h"><b>高速拉红通，堂哥挡路罚款</b><span class="tg t1000">当前 ≥1000</span></div><div class="st-c" data-copy="7abeeb55354c34ad3b08033a80e4e5cd">7abeeb55354c34ad3b08033a80e4e5cd</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/14 23:48:37 · 又涨 3 次</div><div class="st-t"><i>≥10000</i><span>→</span><i>≥300</i><span>→</span><i>≥500</i><span>→</span><i>≥1000</i></div></div><div class="st"><div class="st-h"><b>听你所言，走我所愿</b><span class="tg t1000">本轮没召回</span></div><div class="st-c" data-copy="fd14bebd3768819acb88f7d24702568a">fd14bebd3768819acb88f7d24702568a</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/14 23:48:37 · 又涨 0 次</div><div class="st-t"><i>≥10000</i></div></div><div class="st"><div class="st-h"><b>听你所言，走我所愿</b><span class="tg t1000">本轮没召回</span></div><div class="st-c" data-copy="ab786d812edbb25146cd8406fd27a966">ab786d812edbb25146cd8406fd27a966</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/14 23:48:37 · 又涨 0 次</div><div class="st-t"><i>≥10000</i></div></div><div class="st"><div class="st-h"><b>心向暖阳再相逢</b><span class="tg t1000">本轮没召回</span></div><div class="st-c" data-copy="b1099f97322939b4e24e9a3e1e23827d">b1099f97322939b4e24e9a3e1e23827d</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/14 23:48:37 · 又涨 0 次</div><div class="st-t"><i>≥10000</i></div></div><div class="st"><div class="st-h"><b>双宝一家亲</b><span class="tg t1000">当前 ≥1000</span></div><div class="st-c" data-copy="9a5dce7c608149e4bc44520b98d37586">9a5dce7c608149e4bc44520b98d37586</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/14 23:48:37 · 又涨 2 次</div><div class="st-t"><i>≥10000</i><span>→</span><i>≥100</i><span>→</span><i>≥1000</i></div></div><div class="st"><div class="st-h"><b>听你所言，走我所愿</b><span class="tg t1000">当前 ≥10000</span></div><div class="st-c" data-copy="baf84c957fd62f1e10a7b8d8c188a80a">baf84c957fd62f1e10a7b8d8c188a80a</div><div class="st-k">历史最高 ≥10000 · 首次破万 2026/12/15 08:57:12 · 又涨 0 次</div><div class="st-t"><i>≥10000</i></div></div></div>
+  </div>
+
+  <div class="tools">
+    <input type="text" id="q" placeholder="搜剧名 / CID / bid">
+    <div class="seg" id="tf">
+      <b data-f="all" class="on">全部</b><b data-f="chg">只看有变化</b><b data-f="new">只看新增</b><b data-f="up">只看破档</b>
+    </div>
+    <div class="seg" id="tt">
+      <b data-t="0" class="on">全档位</b><b data-t="10000">≥10000</b><b data-t="1000">≥1000</b><b data-t="500">≥500</b><b data-t="300">≥300</b><b data-t="100">≥100</b>
+    </div>
+    <button class="btn" id="exp">导出 CSV</button>
+    <button class="btn pri" id="allcopy">复制全部 CID</button>
+  </div>
+
+  <div class="tbwrap">
+    <table>
+      <thead><tr>
+        <th data-k="name">剧名<span class="ar">↕</span></th>
+        <th data-k="cid">CID<span class="ar">↕</span></th>
+        <th class="r" data-k="t">当前档<span class="ar">↓</span></th>
+        <th class="r" data-k="pv">基线档<span class="ar">↕</span></th>
+        <th data-k="ch">变化<span class="ar">↕</span></th>
+        <th>bid</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div id="tempty"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+var D = [{"cid":"baf84c957fd62f1e10a7b8d8c188a80a","name":"听你所言，走我所愿","bid":"7715857552717646873","t":10000,"pv":1000},{"cid":"bc376f13c08fdeced7c97b1df5d65b55","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":1000,"pv":1000},{"cid":"7abeeb55354c34ad3b08033a80e4e5cd","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":1000,"pv":1000},{"cid":"c92dc221f556fe69d700f12003c50d5a","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":1000,"pv":1000},{"cid":"1e33f9d377b7b3e6a6f89e1ae8393fc1","name":"说好的五五分","bid":"7716803906767948825","t":1000,"pv":-1},{"cid":"cb77fecb5096932ef8cf32c4cdf7cb20","name":"说好的五五分","bid":"7716803906767948825","t":1000,"pv":-1},{"cid":"e9bdb794eb1526b1aba34084faed25ca","name":"说好的五五分","bid":"7716803906767948825","t":1000,"pv":-1},{"cid":"456a8caf545121d65a21b75d0e87de01","name":"姜小姐的打工日记","bid":"7716829443578137624","t":1000,"pv":1000},{"cid":"6198e0db9e419ff462d346ec99881162","name":"抢我头等舱的人，后来求我出面","bid":"7707219394966866968","t":1000,"pv":-1},{"cid":"9a5dce7c608149e4bc44520b98d37586","name":"双宝一家亲","bid":"7715044954908675134","t":1000,"pv":100},{"cid":"0b5a4f7b4ef50ee6e09672be62191bb3","name":"车轮碾过的婚约","bid":"7715368860454489150","t":1000,"pv":1000},{"cid":"038888256a625f7f0ca26b505bf1f1b9","name":"寒雪照见亲情","bid":"7703500675598011454","t":1000,"pv":1000},{"cid":"765a02b4d607c7790c6ebefceb03a26e","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":500,"pv":500},{"cid":"a687229ae87677851361200af284afda","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":500,"pv":500},{"cid":"9fe715f42e0850a9cb6485c0f640f0a6","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":500,"pv":500},{"cid":"33811ee02b8cf807e0d4ff80e9d6333b","name":"听你所言，走我所愿","bid":"7715857552717646873","t":500,"pv":500},{"cid":"209958281fe86df253a2321975b3a318","name":"听你所言，走我所愿","bid":"7715857552717646873","t":500,"pv":500},{"cid":"7e644af4ddd0f5ff342e0150c5db844e","name":"听你所言，走我所愿","bid":"7715857552717646873","t":500,"pv":300},{"cid":"b73efc325553180403911b4ceedf7b08","name":"说好的五五分","bid":"7716803906767948825","t":500,"pv":-1},{"cid":"cc9d74cfbce2979d4dbb89ca29e5fb70","name":"姜小姐的打工日记","bid":"7716829443578137624","t":500,"pv":500},{"cid":"9e3f9212bc597da8ed93b94adec1ba6b","name":"姜小姐的打工日记","bid":"7716829443578137624","t":500,"pv":500},{"cid":"3c1f27279ead92d13c63b965e46c967b","name":"新生的燕窝","bid":"7714629983963974680","t":300,"pv":300},{"cid":"dc1abc104ba5483567bc36ab69282507","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":300,"pv":300},{"cid":"b3614738fc932b63c9406a03b09ac313","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":300,"pv":100},{"cid":"8b40a8d799592351ea415b097f6822d7","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":300,"pv":300},{"cid":"614b232f5d10ae66afe8597123a8c827","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":300,"pv":100},{"cid":"6515e36e32aa107c242ea1bfe4615d50","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":300,"pv":100},{"cid":"71578ff7d46cd9a13a4093641f0a46e7","name":"听你所言，走我所愿","bid":"7715857552717646873","t":300,"pv":100},{"cid":"448e8d4edd29fda10b96230ba49f06fd","name":"听你所言，走我所愿","bid":"7715857552717646873","t":300,"pv":100},{"cid":"f1d180c92135d4a90f5158bb30d765ac","name":"全球伪人末世","bid":"7716895024713043006","t":300,"pv":300},{"cid":"c5f8022f6897e30f8236f1e13333c584","name":"全球伪人末世","bid":"7716895024713043006","t":300,"pv":300},{"cid":"d1a859f44664444a5747628b35a2d410","name":"说好的五五分","bid":"7716803906767948825","t":300,"pv":100},{"cid":"f273b60d92d7a4beb1e3c7a35611d37d","name":"说好的五五分","bid":"7716803906767948825","t":300,"pv":100},{"cid":"f1f782b30c8e24eac3b95992f8845b21","name":"风启云途","bid":"7716478242923744280","t":300,"pv":300},{"cid":"e44d997a11d90f96f15924e5be439fb3","name":"姜小姐的打工日记","bid":"7716829443578137624","t":300,"pv":300},{"cid":"194e881b3e5c8a443c484021bb160f9e","name":"姜小姐的打工日记","bid":"7716829443578137624","t":300,"pv":300},{"cid":"b270483c6760e7a8bb42a4a000ca6156","name":"姜小姐的打工日记","bid":"7716829443578137624","t":300,"pv":300},{"cid":"a13b7ead1c567186de3f9b2cf062b96a","name":"姜小姐的打工日记","bid":"7716829443578137624","t":300,"pv":100},{"cid":"914053fd5941a4f34f3d1d64ce57e87e","name":"姜小姐的打工日记","bid":"7716829443578137624","t":300,"pv":300},{"cid":"4db7826dfea167bc728615cec2ac2fe8","name":"一针春回","bid":"7710952285366406206","t":300,"pv":300},{"cid":"481745958af818f83da8b5e00e686843","name":"铁牛的滚烫人生","bid":"7715705562087820312","t":300,"pv":-1},{"cid":"d1e0a3851464ceabc3e4815530dff7b9","name":"车轮碾过的婚约","bid":"7715368860454489150","t":300,"pv":100},{"cid":"26ec86f92e674485366b278a4a58fd68","name":"车轮碾过的婚约","bid":"7715368860454489150","t":300,"pv":100},{"cid":"1fe0deac22e261bafb238e5c974a0705","name":"拿分数定生活费，七年后如数回敬","bid":"7714197342731127833","t":100,"pv":100},{"cid":"4ec77d8713df406fe5dec05edf3bffc1","name":"新生的燕窝","bid":"7714629983963974680","t":100,"pv":100},{"cid":"86780685355648d5d7eeaa3355b5ed4c","name":"新生的燕窝","bid":"7714629983963974680","t":100,"pv":100},{"cid":"a00a307ce5ae665c50dde275fc4efb96","name":"新生的燕窝","bid":"7714629983963974680","t":100,"pv":100},{"cid":"6aedd2c065b66629bcf72fa4e7b3da77","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"587321a66bd02fc350dece6456bd4122","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"929fb3eb8af3c23da9d005e80eb9d4b9","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"2c155788e30a634b55131dfc85eccbf9","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":-1},{"cid":"81aeb49f1bf929cce43e7e86928159f4","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":-1},{"cid":"3edb28fd20286a6e7fce7f2e2a2403fa","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"3ff2e55bd27a9a9311df5b83aa5c111e","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"ee899cfff470f22bd702fb85659cef78","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"d0073449fe678b6a30a068de3a0d9693","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":-1},{"cid":"ae6a071174dedcc72b6087444273aeba","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"10e65d09fc7dd3c6a40ce46d962cd5a4","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"7342b0fe09833e9ea66bc5bd7d42e776","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":-1},{"cid":"e41ba7319fb0f6be0340c59e022f96fe","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"f43d9d4d12979c9afa58c21b72c7579c","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"2df926c13fe01e997ec2148a04b2860c","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"9ab82ec980594abec4324ec4d8565466","name":"高速拉红通，堂哥挡路罚款","bid":"7712755927966813208","t":100,"pv":100},{"cid":"6e04abbc922db53369cafaab691770fa","name":"那场没办完的婚礼","bid":"7716583720907459608","t":100,"pv":100},{"cid":"a1d7f5e69314c2bbf7c01fbc03c61961","name":"千禧年，我从小渔村开始崛起","bid":"7717258627752397848","t":100,"pv":100},{"cid":"bd0bcfa3b94d20cfd6700df05e4f0328","name":"千禧年，我从小渔村开始崛起","bid":"7717258627752397848","t":100,"pv":100},{"cid":"8144bdffcc350deb1cf382b7c2f296c4","name":"千禧年，我从小渔村开始崛起","bid":"7717258627752397848","t":100,"pv":100},{"cid":"2d44abf974cd8fabf093ccc5fc106380","name":"拆迁款全给弟弟，我入赘逆风翻盘","bid":"7700143914358934590","t":100,"pv":100},{"cid":"d6fff6411e8589d36bcd20a4339e801c","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":-1},{"cid":"54b5135868eb8858f69178117a9d281e","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":100},{"cid":"f735e8414ff8fe453cc765608d190f8a","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":-1},{"cid":"0cee5e7523710eda1289bb87787118ab","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":100},{"cid":"1fe77b557f9304ba8469da538db0e322","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":100},{"cid":"7f851e49ba3cb60e5a1ae5309453ce51","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":100},{"cid":"6d5c86c7d8b3ef9f81266b4dd22f544b","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":100},{"cid":"2e69453b9d86220582b47347cf502a91","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":-1},{"cid":"e297324dd4461f30ff2be08618056d25","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":-1},{"cid":"09828d32b94de4098b15ae5f1d3b7a3a","name":"听你所言，走我所愿","bid":"7715857552717646873","t":100,"pv":100},{"cid":"6c4e0006eaaff8840b6347239243d4f1","name":"未说出口的月光","bid":"7715470450897194009","t":100,"pv":-1},{"cid":"228ab7e6dafd12e77e93437b2bc97f0a","name":"重生者预判末世，我预判他","bid":"7681598926700416024","t":100,"pv":100},{"cid":"696840107edd1daec0793a26553df2a5","name":"一面镜子，两重人生","bid":"7717637829433494552","t":100,"pv":100},{"cid":"f0b9d83f354fc1b23a9cc9b7efdae329","name":"一面镜子，两重人生","bid":"7717637829433494552","t":100,"pv":100},{"cid":"982a6afa0efd0022595de33a1fb28ccf","name":"一面镜子，两重人生","bid":"7717637829433494552","t":100,"pv":100},{"cid":"a46df829ae163313b3fae3c435f9e26a","name":"一面镜子，两重人生","bid":"7717637829433494552","t":100,"pv":100},{"cid":"6eb5a9406787d0669f86ae42ce717f30","name":"钻研养殖新技术，携手乡邻稳拓销路","bid":"7714145675226663960","t":100,"pv":100},{"cid":"7d04fb54c3dc278e108517b28dcf25a2","name":"七年错付，我不再等了","bid":"7716465397846772760","t":100,"pv":100},{"cid":"b8131a04562951f9da18866520a1b4cc","name":"自掏腰包，修整空地办车场","bid":"7714261511379618840","t":100,"pv":100},{"cid":"360d3a4be1b6782ec706742e350a8eb4","name":"全球伪人末世","bid":"7716895024713043006","t":100,"pv":100},{"cid":"32a15e04180dcaad059082ba3c35ec03","name":"全球伪人末世","bid":"7716895024713043006","t":100,"pv":100},{"cid":"172d1f5b3381d5e314aeba1b83c1ac56","name":"全球伪人末世","bid":"7716895024713043006","t":100,"pv":100},{"cid":"f7ba501ca2ccba22f7d3aa756d0d64ef","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":100},{"cid":"7cae44f61de75b89f969be366880c483","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":-1},{"cid":"0b705542d51349bdae1df8b1de4a9bf1","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":100},{"cid":"e75ca50f5aa1336939fb3ccfaa190c1b","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":-1},{"cid":"09ca5372cd1de35ec56e40efc743d3bb","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":-1},{"cid":"b8b2a57216fb3472ebdc19c15adac417","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":-1},{"cid":"49997fbbdb515f129b2259a27677f364","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":-1},{"cid":"c288f02270d9b3596dd7939eb46ff208","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":-1},{"cid":"ca787670f7ecff4885f2cdf32bae87eb","name":"说好的五五分","bid":"7716803906767948825","t":100,"pv":-1},{"cid":"553d79472419be90a23bd61a68786311","name":"我家免费近道，今天砌上了墙","bid":"7717186211822963774","t":100,"pv":-1},{"cid":"905d283b6899c21a86a9750b7875c8e0","name":"我家免费近道，今天砌上了墙","bid":"7717186211822963774","t":100,"pv":-1},{"cid":"0b32767defba45c9982541b552fe9444","name":"我家免费近道，今天砌上了墙","bid":"7717186211822963774","t":100,"pv":-1},{"cid":"88c8142b756f81fbeaf0856bd17d26fd","name":"我家免费近道，今天砌上了墙","bid":"7717186211822963774","t":100,"pv":-1},{"cid":"799226726195aeac7ab8165e292c1950","name":"风启云途","bid":"7716478242923744280","t":100,"pv":100},{"cid":"adc167e7f6acff2e95d9a6f1a3b34a2e","name":"风启云途","bid":"7716478242923744280","t":100,"pv":100},{"cid":"35079503d595718a4e157a9ea9119075","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":100},{"cid":"16030419be7c4b5f24f6229519410301","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":100},{"cid":"71fc1da082fb769829a4ce8a3c59d1ba","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":-1},{"cid":"076e45fa7c2e8d51abff5d3b06214fae","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":100},{"cid":"3a39eedf8cb634f8ebef759dbdca3d2f","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":100},{"cid":"4556552dcde40756714071359e499152","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":100},{"cid":"721ad75f302a42160a3a02fea5eac1b8","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":100},{"cid":"6edd8c76902d4dfd80dff359128a3640","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":100},{"cid":"ec6cf39a5ca9b9185b140f07ffe04d1f","name":"姜小姐的打工日记","bid":"7716829443578137624","t":100,"pv":100},{"cid":"0b43ab4d94602994c4637a5b38cb465d","name":"一针春回","bid":"7710952285366406206","t":100,"pv":-1},{"cid":"bbad9c7b49df54ab67ea6a46d198bc0e","name":"一针春回","bid":"7710952285366406206","t":100,"pv":-1},{"cid":"7d9ec82d8cfbad2d5b869f6c5047d8de","name":"一针春回","bid":"7710952285366406206","t":100,"pv":100},{"cid":"4f61e20b19de24d1b51a4e6f6bc87243","name":"一针春回","bid":"7710952285366406206","t":100,"pv":-1},{"cid":"8a3042d3833f66ebf594cb134f25862a","name":"抢我头等舱的人，后来求我出面","bid":"7707219394966866968","t":100,"pv":100},{"cid":"65b0ce86d9b21704a286e853f61e0c95","name":"抢我头等舱的人，后来求我出面","bid":"7707219394966866968","t":100,"pv":-1},{"cid":"9eb2689e27e51f15bfd0603e3e1b33af","name":"人心如纸，师心如炬","bid":"7711641582021135384","t":100,"pv":-1},{"cid":"76cc6937d5b2eca2a0ec2701421d6b60","name":"人心如纸，师心如炬","bid":"7711641582021135384","t":100,"pv":-1},{"cid":"5dd885619f1f710e591c433a5b4fe485","name":"八零猎王，赶山捕兽遇旺妻","bid":"7712442148058041406","t":100,"pv":-1},{"cid":"e482d6812ef77132f98f3d22f308f689","name":"八零猎王，赶山捕兽遇旺妻","bid":"7712442148058041406","t":100,"pv":100},{"cid":"005a53d6906833bfea04eb2a131bfba5","name":"心向暖阳再相逢","bid":"7716850514159209497","t":100,"pv":100},{"cid":"4d7ea1802cf22cfa5acccdf60de45cb8","name":"铁牛的滚烫人生","bid":"7715705562087820312","t":100,"pv":-1},{"cid":"ad0d38346650e5d3ad5ba05f7e3069b8","name":"铁牛的滚烫人生","bid":"7715705562087820312","t":100,"pv":100},{"cid":"ad4817bfaef8080517be97c1f1f5fb0c","name":"铁牛的滚烫人生","bid":"7715705562087820312","t":100,"pv":100},{"cid":"5c2d0a078abc102e1b80d1f65289f91c","name":"车轮碾过的婚约","bid":"7715368860454489150","t":100,"pv":100},{"cid":"08162485018fece0400da1e067db472c","name":"车轮碾过的婚约","bid":"7715368860454489150","t":100,"pv":100},{"cid":"3e4b3ec48fe7c49434329a04d56db7b3","name":"车轮碾过的婚约","bid":"7715368860454489150","t":100,"pv":100},{"cid":"9c748f801ae9b4555097e00f6393356d","name":"车轮碾过的婚约","bid":"7715368860454489150","t":100,"pv":-1},{"cid":"6824162b725a1def2e0c417941a2e03a","name":"车轮碾过的婚约","bid":"7715368860454489150","t":100,"pv":100},{"cid":"716eee9ac916e756ef6dd914a5bcd24c","name":"车轮碾过的婚约","bid":"7715368860454489150","t":100,"pv":-1},{"cid":"2f53f8faa0036f286b336edc580fc385","name":"长姐成婚当日，我拆穿歹人诡计","bid":"7712414062327368729","t":100,"pv":-1},{"cid":"6b9d9a30fe35ccc3e5856b12a6175624","name":"半亩义田一纸旧契","bid":"7716473032079854617","t":100,"pv":100},{"cid":"87e8b91088bcf374b4b27fd3a58b63cb","name":"晨光照归航","bid":"7717355688812366872","t":100,"pv":-1},{"cid":"69274ad8767a7fe3461ac27c7ad5146b","name":"人心如纸，师心如炬","bid":"7716826153390245938","t":100,"pv":0},{"cid":"fb0d9e0bb55dc22744b679db9b82d0ce","name":"日出很美","bid":"7712082039633103897","t":100,"pv":100},{"cid":"604dce3770dc780d3422f571855492df","name":"寒雪照见亲情","bid":"7703500675598011454","t":100,"pv":100},{"cid":"c02bd37e0c1ebc34e83da26999c53da0","name":"寒雪照见亲情","bid":"7703500675598011454","t":100,"pv":100},{"cid":"b5e07839b093114799b70a996bf77326","name":"寒雪照见亲情","bid":"7703500675598011454","t":100,"pv":100},{"cid":"2b1dad014918a4e611c69b8907ad1675","name":"寒雪照见亲情","bid":"7703500675598011454","t":100,"pv":100},{"cid":"3c9ae73afa98dcfd48b60d20fcf65d04","name":"寒雪照见亲情","bid":"7703500675598011454","t":100,"pv":100},{"cid":"d9121ebcbf77e86c1f6418177ccd5902","name":"寒雪照见亲情","bid":"7703500675598011454","t":100,"pv":100},{"cid":"6c664e0e128e601230dfa8e10b7c38a5","name":"钢卷侠","bid":"7712744366808239166","t":100,"pv":-1},{"cid":"250879a90485db9045b3f6a4d1f64b94","name":"摄政王的神医狂妃","bid":"7713515774963943462","t":0,"pv":-1},{"cid":"0cfe153dcdf3009abc1fe7726be07b48","name":"梦醒阑珊处","bid":"7714694963858802738","t":0,"pv":0}];
+var opened = {}, sortK = 't', asc = false, f = 'all', tf = 0;
+
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');
+  clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},1600);}
+function copy(v,tip){
+  var ok=false;
+  try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v);ok=true;} }catch(e){}
+  if(!ok){var a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();
+    try{document.execCommand('copy');}catch(e){}a.remove();}
+  toast(tip||'已复制');
+}
+function chOf(d){
+  if(d.t===0) return {k:'zero',t:'未验到',cls:'same'};
+  if(d.pv===-1) return {k:'new',t:'新增',cls:'new'};
+  if(d.pv===0) return {k:'same',t:'首次验到',cls:'same'};
+  if(d.t>d.pv) return {k:'up',t:'↑ 破档',cls:'up'};
+  if(d.t<d.pv) return {k:'down',t:'↓ 掉档',cls:'down'};
+  return {k:'same',t:'持平',cls:'same'};
+}
+function tierCls(t){return t>=1000?'t1000':(t>=500?'t500':(t>=300?'t300':(t>=100?'t100':'t0')));}
+function match(d){
+  var q=String(document.getElementById('q').value||'').trim().toLowerCase();
+  if(q && (d.name+' '+d.cid+' '+d.bid).toLowerCase().indexOf(q)<0) return false;
+  var c=chOf(d);
+  if(f==='chg' && (c.k==='same'||c.k==='zero')) return false;
+  if(f==='new' && c.k!=='new') return false;
+  if(f==='up' && c.k!=='up') return false;
+  if(tf && !(d.t>=tf)) return false;
+  return true;
+}
+function filtered(){
+  var a=D.filter(match);
+  a.sort(function(x,y){
+    var u=x[sortK],v=y[sortK];
+    if(typeof u==='string'||typeof v==='string'){u=String(u==null?'':u);v=String(v==null?'':v);
+      return asc?(u>v?1:-1):(u<v?1:-1);}
+    u=(u==null?-1:u);v=(v==null?-1:v);
+    return asc?u-v:v-u;
+  });
+  return a;
+}
+function paint(){
+  var a=filtered(), h='';
+  a.forEach(function(d){
+    var c=chOf(d);
+    h+='<tr><td class="name">'+esc(d.name||'（未命名）')+'</td>'+
+      '<td class="cid" data-copy="'+esc(d.cid)+'">'+esc(d.cid)+'</td>'+
+      '<td class="r"><span class="tg '+tierCls(d.t)+'">'+(d.t?'≥'+d.t:'—')+'</span></td>'+
+      '<td class="r">'+(d.pv===-1?'<span class="tg t0">新增</span>':(d.pv?'≥'+d.pv:'—'))+'</td>'+
+      '<td><span class="ch '+c.cls+'">'+c.t+'</span></td>'+
+      '<td class="cid" '+(d.bid?'data-copy="'+esc(d.bid)+'"':'')+'>'+(d.bid?esc(d.bid):'—')+'</td></tr>';
+  });
+  document.getElementById('tb').innerHTML=h;
+  document.getElementById('tempty').innerHTML=a.length?'':'<div class="empty" style="margin-top:12px">当前条件下没有素材</div>';
+}
+document.addEventListener('click',function(ev){
+  var cp=ev.target.closest('[data-copy]');
+  if(cp){var v=cp.getAttribute('data-copy')||'';copy(v,v.length>50?(v.split(/\s+/).filter(Boolean).length+' 条 CID 已复制'):'已复制');}
+});
+document.querySelectorAll('th[data-k]').forEach(function(th){
+  th.addEventListener('click',function(){
+    var k=th.getAttribute('data-k');
+    if(sortK===k) asc=!asc; else {sortK=k;asc=(k==='name'||k==='cid'||k==='ch');}
+    document.querySelectorAll('th .ar').forEach(function(x){x.textContent='↕';});
+    var ar=th.querySelector('.ar'); if(ar) ar.textContent=asc?'↑':'↓';
+    paint();
+  });
+});
+document.getElementById('tf').addEventListener('click',function(ev){
+  var b=ev.target.closest('b[data-f]'); if(!b) return;
+  f=b.getAttribute('data-f');
+  this.querySelectorAll('b').forEach(function(x){x.classList.toggle('on',x===b);});
+  paint();
+});
+document.getElementById('tt').addEventListener('click',function(ev){
+  var b=ev.target.closest('b[data-t]'); if(!b) return;
+  tf=Number(b.getAttribute('data-t'))||0;
+  this.querySelectorAll('b').forEach(function(x){x.classList.toggle('on',x===b);});
+  paint();
+});
+document.getElementById('q').addEventListener('input',paint);
+document.getElementById('allcopy').addEventListener('click',function(){
+  var a=filtered(); var v=a.map(function(d){return d.cid;});
+  copy(v.join(' '),'已复制 '+a.length+' 条 CID');
+});
+document.getElementById('exp').addEventListener('click',function(){
+  var rows=[['剧名','CID','当前档','基线档','变化','bid']];
+  filtered().forEach(function(d){var c=chOf(d);
+    rows.push([d.name,d.cid,(d.t?'≥'+d.t:'—'),(d.pv===-1?'新增':(d.pv?'≥'+d.pv:'—')),c.t,d.bid]);});
+  var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
+  a.download='消耗巡检_'+("2026-12-15 08:57:16").replace(/[: ]/g,'-')+'.csv';
+  document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},2000);
+  toast('已导出 CSV');
+});
+paint();
+</script></body></html>
