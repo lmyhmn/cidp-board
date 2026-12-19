@@ -7,6 +7,7 @@ var DM_SRC = 'live';
 // 线上映射：每天早 9 点由本机任务重建并提交，页面打开时自己取一次；取不到就用内嵌快照
 var DM_URLS = ['https://lmyhmn.github.io/cidp-board/done_map.json','../done_map.json','./done_map.json'];
 var GAP_STAFF = (DM.staff || []).slice();
+var COV_FROM = '';
 var gapStaff = '';
 var gapWin = '';
 var opened = {};
@@ -91,7 +92,7 @@ function paintGap(){
   head.innerHTML=h;
 
   // 汇总按全量在跑剧算，不受筛选影响
-  var tot=0, noneN=0, partN=0, fullN=0, otherN=0, nfN=0, noRecN=0, cnt={};
+  var tot=0, noneN=0, partN=0, fullN=0, otherN=0, nfN=0, noRecN=0, oldN=0, cnt={};
   staff.forEach(function(s){ cnt[s]=0; });
   DATA.forEach(function(d){
     if(!(d.n>0)) return;
@@ -105,6 +106,7 @@ function paintGap(){
       noneN++;
       if(others.length) otherN++;          // 三位没做，但别人做过
       else if(d.dnf) nfN++;                // 表里登记了，没写后期
+      else if(COV_FROM && d.online && String(d.online)<COV_FROM) oldN++;   // 上架早于表起始
       else if(!did.length && d.dsf!=='nofill') noRecN++;   // 表里查无此剧
     }
     else if(staff.every(function(s){return did0(did,s);})) fullN++;
@@ -117,6 +119,7 @@ function paintGap(){
     '<span class="chip'+(noneN?' hot':'')+'">三位都没做<b>'+noneN+'</b>部</span>'+
     '<span class="chip">其中别人做过<b>'+otherN+'</b>部</span>'+
     '<span class="chip">表里没填后期<b>'+nfN+'</b>部</span>'+
+    '<span class="chip">上线早于表起始<b>'+oldN+'</b>部</span>'+
     '<span class="chip">表里查无此剧<b>'+noRecN+'</b>部</span>'+
     staff.map(function(s){return '<span class="chip">'+esc(s)+'缺<b>'+cnt[s]+'</b>部</span>';}).join('');
 
@@ -147,6 +150,7 @@ function paintGap(){
     if(mine.length) gapTxt='<span class="miss soft">缺 '+esc(r.miss.join('、'))+'</span>';
     else if(others.length) gapTxt='<span class="tag" style="background:rgba(148,163,184,.16);color:#cbd5e1;border-color:rgba(148,163,184,.3)">已有人做：'+esc(others.join('、'))+'</span>';
     else if(d.dnf||d.dsf==='nofill') gapTxt='<span class="tag" style="background:rgba(251,191,36,.14);color:#fcd34d;border-color:rgba(251,191,36,.3)" title="组内表里有这部剧，但那一行没写后期">表里有·没填后期</span>';
+    else if(COV_FROM && d.online && String(d.online)<COV_FROM) gapTxt='<span class="tag" title="这部剧上架比组内表最早的日子表还早，表里根本没有那几天的记录">上线早于表起始·查不到</span>';
     else gapTxt='<span class="tag undo">表里查无此剧</span>';
     return '<tr class="main"><td class="name">'+esc(d.name||'（未命名）')+
       (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+
@@ -238,6 +242,7 @@ function applyDQ(q,src){
   });
   if(q.updated) DM.updated=q.updated;
   if(q.from) DM.from=q.from;
+  if(q.cov) COV_FROM=q.cov;
   if(Array.isArray(q.focus)&&q.focus.length&&q.focus.join('|')!==GAP_STAFF.join('|')){
     GAP_STAFF=q.focus.slice();
     var sf=document.getElementById('sf');
