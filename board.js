@@ -182,7 +182,7 @@ function dic(a,b){
   return 2*n/(A.length+B.length);
 }
 function buildIdx(q){
-  var idx={byName:{},list:[],byBid:(q&&q.b)||{},nf:{}};
+  var idx={byName:{},list:[],byBid:(q&&q.b)||{},nf:{},g:{}};
   var d=(q&&q.d)||{};
   Object.keys(d).forEach(function(n){
     var k=nrm(n); if(!k) return;
@@ -192,6 +192,9 @@ function buildIdx(q){
     idx.list.push([n,k]);
   });
   (q&&q.nf||[]).forEach(function(n){ var k=nrm(n); if(k) idx.nf[k]=n; });
+  var g=(q&&q.g)||{};
+  Object.keys(g).forEach(function(n){ var k=nrm(n); if(k) idx.g[k]=g[n]; });
+  idx.bg=(q&&q.bg)||{};
   return idx;
 }
 function matchOne(idx,name,bid){
@@ -251,6 +254,10 @@ function applyDQ(q,src){
     var bid=(d.bid||'')||((d.bids&&d.bids[0])||'');
     var so=matchOne(idx,d.name,bid);
     d.ds=so.did; d.dsf=so.how; d.dss=so.score; d.dmn=so.hit; d.dnf=!!so.nf;
+    /* 体裁以组内表为准：漫表里的剧=动态漫，普通表=仿真人；表里没有才用采集来的 */
+    var gk=nrm(d.name), gt=(bid&&idx.bg&&idx.bg[String(bid).replace(/\D/g,'')])||idx.g[gk];
+    if(!gt&&so.hit){ gt=idx.g[nrm(so.hit)]; }
+    if(gt){ if(d.type!==gt){ d.tRaw=d.type||''; } d.type=gt; d.tsrc='表'; }
   });
   if(q.updated) DM.updated=q.updated;
   if(q.from) DM.from=q.from;
@@ -264,6 +271,8 @@ function applyDQ(q,src){
   }
   DM_SRC=src;
   showDmUp(); paintGap();
+  try{ if(typeof paintA==='function') paintA(); }catch(e){}
+  try{ if(typeof paintTable==='function') paintTable(); }catch(e){}
   return true;
 }
 function pullDQ(btn){
