@@ -17,7 +17,12 @@ var gapWin = '';
 var opened = {};
 var sortK = 'score', asc = false, tw = 0, tf = '', dq = '';
 var TAB = 'today';
-var PRIO_DAYS = 5, PRIO_TIER = 1000;   /* 「优先补」：近 5 天，例外是 ≥1000 档的强数据 */
+var PRIO_DAYS = 10, PRIO_TIER = 1000;   /* 「优先补」默认只留近 10 天，例外是 ≥1000 档的强数据 */
+/* 勾「看全部」时的范围：当月；月初（15 号之前）不够看，就放宽到近 15 天 */
+function allWindowDays(){
+  var d=new Date();
+  return Math.max(d.getDate(), 15);
+}
 
 /* ---------------- 基础工具 ---------------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -213,16 +218,23 @@ function paintA(){
   var show=recent.concat(strong);
   var pa=document.getElementById('prioAll');
   var expanded=!!(pa&&pa.checked);
-  var list=expanded?recent.concat(strong,rest):show;
+  /* 默认：近 10 天 + ≥1000 的老剧；勾「看全部」：放宽到当月（月初不足 15 天就按 15 天） */
+  var win=allWindowDays();
+  var aged=rest.filter(function(d){ return !(d.days!=null&&d.days>=0) || d.days<=win; });
+  var beyond=rest.length-aged.length;
+  var list=expanded?recent.concat(strong,aged):show;
   setTxt('cP',list.length);
   document.getElementById('listP').innerHTML=list.length?list.map(function(d,i){return cardPrio(d,i+1);}).join(''):
     '<div class="empty">近 '+PRIO_DAYS+' 天没有“三位都没做”的在跑剧</div>';
   var ph=document.getElementById('prioHint');
-  if(ph) ph.innerHTML='近 '+PRIO_DAYS+' 天 <b>'+recent.length+'</b> 部 · 更早但 ≥'+PRIO_TIER+' 档 <b>'+strong.length+'</b> 部';
+  if(ph) ph.innerHTML='近 '+PRIO_DAYS+' 天 <b>'+recent.length+'</b> 部 · 更早但 ≥'+PRIO_TIER+' 档 <b>'+strong.length+'</b> 部'
+    +(expanded?' · 已展开到近 '+win+' 天':'');
   var hd=document.getElementById('prioHide');
   if(hd){
     hd.className='chip'+(rest.length?' warn':'');
-    hd.innerHTML=rest.length?('已收起 <b>'+rest.length+'</b> 部更早的窄数据（勾「看全部」展开）'):'没有更早的窄数据';
+    hd.innerHTML=expanded
+      ?(beyond?('另有 <b>'+beyond+'</b> 部超过 '+win+' 天的没显示'):'当月范围内已经全在这里了')
+      :(rest.length?('已收起 <b>'+rest.length+'</b> 部更早的窄数据（勾「看全部」展开到当月）'):'没有更早的窄数据');
   }
   paintTodo(recent,strong,rest);
   paintDist();
@@ -674,6 +686,23 @@ function spDays(bid,name){
   }
   return -1;   /* -1=不知道上架日期，按“别藏起来”处理 */
 }
+/* 一条素材只归一个档：1000 以上的就不再算进 100 / 500（各档互斥，加起来等于素材总数） */
+function tierBucket(t,tiers){
+  t=Number(t)||0;
+  var s=(tiers||[]).slice().sort(function(a,b){return a-b;});
+  var k=0;
+  for(var i=0;i<s.length;i++){ if(t>=s[i]) k=s[i]; }
+  return k;
+}
+function bucketCounts(rows,tiers){
+  var c={};
+  (tiers||[]).forEach(function(t){ c[t]=0; });
+  (rows||[]).forEach(function(r){
+    var b=tierBucket(r.t,tiers);
+    if(b) c[b]=(c[b]||0)+1;
+  });
+  return c;
+}
 /* 破档时间戳：MM-DD HH:mm（short=true 只留 MM-DD HH:mm 的简写形式，够看） */
 function spTs(ms,short){
   var d=new Date(Number(ms)||0);
@@ -710,8 +739,12 @@ function paintSpend(){
   var cntTxt=[];
   tiers.forEach(function(t){
     var n=0, bad=false;
-    SPEND.staff.forEach(function(p){ var v=(p.counts||{})[t]; if(v===-1) bad=true; n+=(v>0?v:0); });
-    cntTxt.push('<span class="chip">≥'+t+'<b>'+(bad?'—':n)+'</b></span>');
+    SPEND.staff.forEach(function(p){
+      var v=(p.counts||{})[t];
+      if(v===-1) bad=true;
+      n+=bucketCounts(p.rows||[],tiers)[t]||0;   /* 互斥档：≥1000 的不再进 100/500 */
+    });
+    cntTxt.push('<span class="chip">≥'+t+'且&nbsp;'+(tiers[tiers.indexOf(t)+1]?('<'+tiers[tiers.indexOf(t)+1]):'以上')+'<b>'+(bad?'—':n)+'</b></span>');
   });
   document.getElementById('spSum').innerHTML=
     SPEND.staff.map(function(p){ return '<span class="chip'+(spStaff===p.name?' ok':'')+'">'+esc(p.name)+
@@ -720,17 +753,19 @@ function paintSpend(){
 
   /* 卡片 */
   crew.innerHTML=SPEND.staff.map(function(p){
-    var c=p.counts||{};
+    var c=bucketCounts(p.rows||[],tiers);
     var base=(c[low]>0?c[low]:0);
     var hi=(c[top]>0?c[top]:0);
-    var pct=base?Math.round(hi/base*100):0;
+    var pct=total?(Math.round((p.total||0)/total*100)):(base?Math.round(hi/base*100):0);
     var tiersTxt=tiers.slice().reverse().map(function(t){
-      var v=c[t]; return '<span>≥'+t+' <b>'+(v===-1?'—':(v||0))+'</b></span>';
+      var v=c[t];
+      var bad=((p.counts||{})[t]===-1);
+      return '<span>≥'+t+' <b>'+(bad?'—':(v||0))+'</b></span>';
     }).join('');
     return '<div class="cw'+(spStaff===p.name?' on':'')+'" data-sp="'+esc(p.name)+'">'+
       '<div class="n"><span>'+esc(p.name)+'</span><i>'+esc(p.id)+'</i></div>'+
       '<div class="pg"><i style="width:'+pct+'%"></i></div>'+
-      '<div class="s"><span>素材 <b style="color:#7dd3fc">'+(p.total||0)+'</b> 条</span><span>≥'+top+' 占 '+pct+'%</span></div>'+
+      '<div class="s"><span>素材 <b style="color:#7dd3fc">'+(p.total||0)+'</b> 条</span><span>≥'+top+' 仅 '+hi+' 条</span></div>'+
       '<div class="s" style="margin-top:4px;flex-wrap:wrap;gap:8px">'+tiersTxt+'</div>'+
       (p.err?'<div class="s" style="color:#fda4af;margin-top:4px">这轮没拉到，看脚本日志</div>':'')+
       '</div>';
@@ -756,7 +791,7 @@ function paintSpend(){
       if(!g[k]) g[k]={name:spName(r),bid:String(r.bid||''),cids:[],max:0,dist:{},days:spDays(r.bid,r.name),wolist:worksOfBid(r.bid),hist:[]};
       g[k].cids.push(String(r.cid||''));
       if((r.t||0)>g[k].max) g[k].max=r.t||0;
-      var tt=r.t||0; g[k].dist[tt]=(g[k].dist[tt]||0)+1;
+      var tt=r.t||0; var bk=tierBucket(tt,tiers)||tt; g[k].dist[bk]=(g[k].dist[bk]||0)+1;
       /* 破档轨迹：脚本把每条素材的「哪一刻到了哪一档」都记下来了（只记当天，跨天重置） */
       if(r.h&&r.h.length){
         r.h.forEach(function(e){ if(e&&e[1]) g[k].hist.push([Number(e[0])||0, Number(e[1])||0, String(r.cid||'')]); });
@@ -779,7 +814,7 @@ function paintSpend(){
         seen.push(e);
       });
       it.hist=seen.slice(-14);
-      /* 只看近 5 天：明确知道上了 5 天以上的收起来，≥1000 档强制保留；不知道日期的也保留 */
+      /* 这个勾现在默认不勾：勾上才只看近 10 天（≥1000 档始终保留） */
       if(onlyRecent && it.days>PRIO_DAYS && it.max<PRIO_TIER){ hidden++; return; }
       it.p=p; rows.push(it);
     });

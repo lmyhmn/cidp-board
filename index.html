@@ -384,9 +384,9 @@ body.locked{overflow:hidden}
     <div class="blk">
       <div class="h2">三位都没做 · 优先补 <em id="cP">0</em>
         <span class="live" id="prioHint"></span></div>
-      <div class="note">只列<b>近 5 天</b>上架的三位都没碰过的在跑剧；更早的只留数据特别好的（≥1000 档），其余收进「看全部」</div>
+      <div class="note">只列<b>近 10 天</b>上架的三位都没碰过的在跑剧；更早的只留数据特别好的（≥1000 档），其余收进「看全部」——勾上就展开到<b>当月</b>（月初不足 15 天时按近 15 天）</div>
       <div class="tools" style="margin-bottom:10px">
-        <label class="sw"><input type="checkbox" id="prioAll"> 看全部（含更早的窄数据）</label>
+        <label class="sw"><input type="checkbox" id="prioAll"> 看全部（展开到当月）</label>
         <span style="flex:1 1 auto"></span>
         <span class="chip" id="prioHide"></span>
       </div>
@@ -473,7 +473,7 @@ body.locked{overflow:hidden}
       <div class="crew" id="spCrew"></div>
       <div class="tools">
         <div class="seg" id="spTier"></div>
-        <label class="sw"><input type="checkbox" id="spRecent" checked> 只看近 5 天（≥1000 的强制保留）</label>
+        <label class="sw"><input type="checkbox" id="spRecent"> 只看近 10 天（≥1000 的强制保留）</label>
         <span style="flex:1 1 auto"></span>
         <span class="chip" id="spHide"></span>
         <button class="btn" id="spRefresh">刷新消耗数据</button>
