@@ -674,6 +674,14 @@ function spDays(bid,name){
   }
   return -1;   /* -1=不知道上架日期，按“别藏起来”处理 */
 }
+/* 破档时间戳：MM-DD HH:mm（short=true 只留 MM-DD HH:mm 的简写形式，够看） */
+function spTs(ms,short){
+  var d=new Date(Number(ms)||0);
+  if(!ms) return '—';
+  var md=String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  var hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+  return md+' '+hm;
+}
 function paintSpend(){
   var crew=document.getElementById('spCrew'); if(!crew) return;
   var emptyEl=document.getElementById('spEmpty');
@@ -745,13 +753,32 @@ function paintSpend(){
     (p.rows||[]).forEach(function(r){
       if(spTier && !(r.t>=spTier)) return;
       var k=String(r.bid||r.cid||'');
-      if(!g[k]) g[k]={name:spName(r),bid:String(r.bid||''),cids:[],max:0,dist:{},days:spDays(r.bid,r.name),wolist:worksOfBid(r.bid)};
+      if(!g[k]) g[k]={name:spName(r),bid:String(r.bid||''),cids:[],max:0,dist:{},days:spDays(r.bid,r.name),wolist:worksOfBid(r.bid),hist:[]};
       g[k].cids.push(String(r.cid||''));
       if((r.t||0)>g[k].max) g[k].max=r.t||0;
       var tt=r.t||0; g[k].dist[tt]=(g[k].dist[tt]||0)+1;
+      /* 破档轨迹：脚本把每条素材的「哪一刻到了哪一档」都记下来了（只记当天，跨天重置） */
+      if(r.h&&r.h.length){
+        r.h.forEach(function(e){ if(e&&e[1]) g[k].hist.push([Number(e[0])||0, Number(e[1])||0, String(r.cid||'')]); });
+      }
     });
     Object.keys(g).forEach(function(k){
       var it=g[k];
+      /* 同一部剧多条素材：时间正序、去掉连续重复档位 */
+      it.hist.sort(function(a,b){ return a[0]-b[0]; });
+      /* 只留最近那一天（凌晨那批可能带着昨天的尾巴，混在一起就会出现 10000→100） */
+      if(it.hist.length){
+        var dk=function(ms){var d=new Date(ms);return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
+        var lastDay=dk(it.hist[it.hist.length-1][0]);
+        it.hist=it.hist.filter(function(e){return dk(e[0])===lastDay;});
+      }
+      var seen=[];
+      it.hist.forEach(function(e){
+        var last=seen[seen.length-1];
+        if(last && last[1]===e[1] && (e[0]-last[0])<3*60*1000) return;
+        seen.push(e);
+      });
+      it.hist=seen.slice(-14);
       /* 只看近 5 天：明确知道上了 5 天以上的收起来，≥1000 档强制保留；不知道日期的也保留 */
       if(onlyRecent && it.days>PRIO_DAYS && it.max<PRIO_TIER){ hidden++; return; }
       it.p=p; rows.push(it);
@@ -770,16 +797,24 @@ function paintSpend(){
     var key='sp'+i;
     var dist=tiers.slice().reverse().filter(function(t){ return (g.dist[t]||0)>0; })
       .map(function(t){ return '<span class="tag '+(t>=1000?'undo':'tier')+'">≥'+t+' · '+(g.dist[t]||0)+'</span>'; }).join('');
+    /* 最近一次破档：主表直接露出来，不用点开 */
+    var lastB=g.hist.length?g.hist[g.hist.length-1]:null;
+    var bh=lastB?('<span class="bh" title="'+g.hist.map(function(e){return spTs(e[0])+' ≥'+e[1];}).join('\n').replace(/"/g,'')+'">'
+      +'<i>破</i>'+'≥'+lastB[1]+' · '+spTs(lastB[0],true)+'</span>'):'';
     var det='';
     if(spOpen[key]){
+      var tl=g.hist.length?('<div class="tl">'+g.hist.map(function(e){
+        return '<span class="tle'+(e[1]>=1000?' hot':'')+'"><b>≥'+e[1]+'</b><i>'+spTs(e[0])+'</i></span>';
+      }).join('<span class="tlar"></span>')+'</div>'):'<div class="dempty">这条素材还没破过档（脚本每轮会记一次档位变化）</div>';
       det='<tr class="det"><td></td><td colspan="5"><div class="dbox">'+
         idRow({bid:g.bid,wolist:g.wolist,aweme:g.aweme},false)+
         '<div class="cs">'+g.cids.map(function(c){return '<code data-copy="'+c+'">'+c+'</code>';}).join('')+'</div>'+
+        '<div class="tlhd">破档记录 <span>（每轮采集时记一次，跨天自动重置基线）</span></div>'+tl+
         '<div class="dacts"><button class="btn pri" data-copy="'+g.cids.join(' ')+'">复制这些 CID（'+g.cids.length+'）</button>'+
         (g.bid?'<button class="btn" data-copy="'+g.bid+'">复制 bid</button>':'')+'</div></div></td></tr>';
     }
     return '<tr class="main" data-spk="'+key+'"><td class="name">'+esc(g.name)+
-      (g.bid?'':' <span class="tag unk">无 bid</span>')+'</td>'+
+      (g.bid?'':' <span class="tag unk">无 bid</span>')+bh+'</td>'+
       '<td><span class="tag do">'+esc(g.p.name)+'</span></td>'+
       '<td class="num" style="color:#8ea0bd">'+esc(g.p.id)+'</td>'+
       '<td class="r num ton">'+g.cids.length+'</td>'+
