@@ -50,6 +50,8 @@ function countUp(id,to){
     if(p<1) requestAnimationFrame(step);
   }
   requestAnimationFrame(step);
+  /* 后台标签页里 rAF 会被暂停，兜一层：800ms 后直接写终值 */
+  setTimeout(function(){ if(el.textContent!==String(to)) el.textContent=to; },800);
 }
 function setBar(id,pct){
   var el=document.getElementById(id);
