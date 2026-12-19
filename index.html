@@ -102,9 +102,9 @@ body{
   background:rgba(255,255,255,.12);color:#dbe4f7}
 .view{display:none}
 .view.on{display:block}
-/* 入场：js 打 .in 触发，不依赖 animation-fill，后台标签页也不会卡在透明 */
-.fade{opacity:0;transform:translateY(10px);transition:opacity .42s ease,transform .42s cubic-bezier(.2,.8,.2,1)}
-.fade.in{opacity:1;transform:none}
+/* 入场动画只动位移/光感，不动 opacity —— 后台标签页会冻结过渡，元素会一直不可见 */
+.fade{transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.fade.in{transform:none}
 
 /* 区块 */
 .blk{margin:0 0 20px}
