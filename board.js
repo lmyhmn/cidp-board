@@ -144,7 +144,7 @@ function paintA(){
   var p=DATA.filter(function(d){return d.n>0 && !staffOf(d).length && !othersOf(d).length && !d.dnf;})
     .sort(function(x,y){return y.score-x.score||y.n-x.n;});
   setTxt('cP',p.length);
-  document.getElementById('listP').innerHTML=p.length?p.slice(0,12).map(function(d,i){return cardPrio(d,i+1);}).join(''):
+  document.getElementById('listP').innerHTML=p.length?p.map(function(d,i){return cardPrio(d,i+1);}).join(''):
     '<div class="empty">没有“三位都没做”的在跑剧</div>';
 }
 
@@ -369,6 +369,7 @@ function applyDQ(q,src){
   }
   DM_SRC=src;
   showDmUp(); refresh();
+  paintTypeSeg();            // 体裁被表覆盖后，明细的体裁计数要跟着变
   return true;
 }
 function pullDQ(btn){
