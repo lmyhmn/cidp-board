@@ -368,6 +368,10 @@ function paintGap(){
   setTxt('kNone',noneN); setBar('kNoneB',tot?Math.round(noneN/tot*100):0);
 
   var a=[];
+  var gapAllEl=document.getElementById('gapAll');
+  var gapExpanded=!!(gapAllEl&&gapAllEl.checked);
+  var gWin=allWindowDays();
+  var gHidden=0, gBeyond=0;
   DATA.forEach(function(d){
     if(!(d.n>0)) return;
     if(gapWin==='up7' && !(d.days!=null && d.days>=0 && d.days<=7)) return;
@@ -377,8 +381,28 @@ function paintGap(){
     if(gapStaff && c.did.indexOf(gapStaff)>=0) return;
     var onlyNone=document.getElementById('onlyNone');
     if(onlyNone && onlyNone.checked && c.mine.length) return;
+    /* 和「优先补」同一套口径：默认近 10 天；老剧只留 ≥1000 档且素材 ≥3 条的；勾「看全部」展开到当月 */
+    if(gapWin===''){
+      var isNew=(d.days!=null&&d.days>=0&&d.days<=PRIO_DAYS);
+      var strong=(d.t1000>0 && (d.n||0)>=3);
+      if(!isNew && !strong){
+        var inWin=(d.days==null||d.days<0)||d.days<=gWin;
+        if(!(gapExpanded&&inWin)){ if(inWin) gHidden++; else gBeyond++; return; }
+      }
+    }
     a.push({d:d,c:c});
   });
+  var gHideEl=document.getElementById('gapHide');
+  if(gHideEl){
+    if(gapWin!==''){ gHideEl.innerHTML=''; gHideEl.className='chip'; }
+    else if(gapExpanded){
+      gHideEl.className='chip'+(gBeyond?' warn':'');
+      gHideEl.innerHTML=gBeyond?('另有 <b>'+gBeyond+'</b> 部超过 '+gWin+' 天的没显示'):'当月范围内已全在这里';
+    }else{
+      gHideEl.className='chip'+(gHidden?' warn':'');
+      gHideEl.innerHTML=gHidden?('已收起 <b>'+gHidden+'</b> 部更早的剧（勾「看全部」展开到当月）'):'';
+    }
+  }
   a.sort(function(x,y){ return x.c.did.length-y.c.did.length || y.d.score-x.d.score || y.d.n-x.d.n; });
   setTxt('cC',a.length); setTxt('tC',a.length);
 
@@ -968,6 +992,8 @@ document.getElementById('exp').addEventListener('click',function(){
   if(ds) ds.addEventListener('click',function(){ ds.textContent='同步中…'; pullDQ(ds); });
   var on=document.getElementById('onlyNone');
   if(on) on.addEventListener('change',paintGap);
+  var ga=document.getElementById('gapAll');
+  if(ga) ga.addEventListener('change',paintGap);
   var gw=document.getElementById('gw');
   if(gw) gw.addEventListener('click',function(ev){
     var b=ev.target.closest('b[data-gw]'); if(!b) return;

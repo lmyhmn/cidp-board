@@ -415,6 +415,8 @@ body.locked{overflow:hidden}
           <b data-gw="" class="on">全部在跑</b><b data-gw="up7">近7天上架</b><b data-gw="new7">近7天有新增</b>
         </div>
         <label class="sw"><input type="checkbox" id="onlyNone"> 只看三位都没做</label>
+        <label class="sw" title="默认只列近 10 天上的；勾上展开到当月（月初不足 15 天按近 15 天）"><input type="checkbox" id="gapAll"> 看全部（展开到当月）</label>
+        <span class="chip" id="gapHide"></span>
         <span style="flex:1 1 auto"></span>
         <button class="btn" id="expGap">导出缺口 CSV</button>
       </div>
