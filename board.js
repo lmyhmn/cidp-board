@@ -448,6 +448,125 @@ function detail(d){
 
 function refresh(){ paintKPI(); paintA(); paintGap(); paintTable(); }
 
+/* ---------------- 消耗（三人：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411） ---------------- */
+var SPEND = null, spStaff = '', spTier = 0, spOpen = {};
+function spCtName(ct){ return ({1:'累计',2:'今天',3:'昨天'})[ct]||'今天'; }
+function spLoad(btn){
+  if(typeof fetch!=='function') return;
+  if(btn){ btn.disabled=true; btn.textContent='刷新中…'; }
+  fetch('data/spend.json?t='+Date.now(),{cache:'no-store'})
+    .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+    .then(function(q){ SPEND=q; paintSpend(); toast('消耗数据已更新'); })
+    .catch(function(){ paintSpend(); toast('还没有消耗数据'); })
+    .then(function(){ if(btn){ btn.disabled=false; btn.textContent='刷新消耗数据'; } });
+}
+function spName(row){
+  if(row.name) return row.name;
+  var bid=String(row.bid||'');
+  if(bid){
+    for(var i=0;i<DATA.length;i++){ if(String(DATA[i].bid||'')===bid) return DATA[i].name||bid; }
+  }
+  return bid?('待补剧名（…'+bid.slice(-6)+'）'):'（无剧集归属）';
+}
+function paintSpend(){
+  var crew=document.getElementById('spCrew'); if(!crew) return;
+  var emptyEl=document.getElementById('spEmpty');
+  if(!SPEND||!SPEND.staff||!SPEND.staff.length){
+    crew.innerHTML=''; setTxt('spC','—'); setTxt('tS','—');
+    document.getElementById('spSum').innerHTML='';
+    document.getElementById('spTier').innerHTML='';
+    document.getElementById('spTb').innerHTML='';
+    emptyEl.innerHTML='<div class="empty">还没有消耗数据：到油猴面板「检测」页点一下「采集三人消耗→看板」，半分钟后再刷新这里</div>';
+    return;
+  }
+  emptyEl.innerHTML='';
+  var tiers=(SPEND.tiers||[100,300,500,1000]).slice().sort(function(a,b){return a-b;});
+  var low=tiers[0], top=tiers[tiers.length-1];
+  var at=SPEND.ts?new Date(SPEND.ts):(SPEND.at?new Date(SPEND.at):null);
+  var atTxt=at?(at.getFullYear()+'-'+String(at.getMonth()+1).padStart(2,'0')+'-'+String(at.getDate()).padStart(2,'0')+' '+
+    String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0')):'—';
+  setTxt('spNote','按工号看素材消耗：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411。口径 '+spCtName(SPEND.ct)+
+    ' · 过审≤'+(SPEND.days||'—')+'天 · 档位 '+tiers.map(function(t){return '≥'+t;}).join(' / ')+
+    '　·　数据时间 <b>'+atTxt+'</b>（脚本每轮巡检顺手采集）');
+
+  var total=0, geTop=0, uniq=0;
+  SPEND.staff.forEach(function(p){ total+=p.total||0; (p.rows||[]).forEach(function(r){ if(r.t>=top) geTop++; }); });
+  var cntTxt=[];
+  tiers.forEach(function(t){
+    var n=0, bad=false;
+    SPEND.staff.forEach(function(p){ var v=(p.counts||{})[t]; if(v===-1) bad=true; n+=(v>0?v:0); });
+    cntTxt.push('<span class="chip">≥'+t+'<b>'+(bad?'—':n)+'</b></span>');
+  });
+  document.getElementById('spSum').innerHTML=
+    SPEND.staff.map(function(p){ return '<span class="chip'+(spStaff===p.name?' ok':'')+'">'+esc(p.name)+
+      ' <b>'+(p.total||0)+'</b> 条</span>'; }).join('')+
+    '<span class="chip">合计<b>'+total+'</b>条素材</span>'+cntTxt.join('')+
+    '<span class="chip hot">≥'+top+'<b>'+geTop+'</b></span>';
+
+  /* 卡片 */
+  crew.innerHTML=SPEND.staff.map(function(p){
+    var c=p.counts||{};
+    var base=(c[low]>0?c[low]:0);
+    var hi=(c[top]>0?c[top]:0);
+    var pct=base?Math.round(hi/base*100):0;
+    var tiersTxt=tiers.slice().reverse().map(function(t){
+      var v=c[t]; return '<span>≥'+t+' <b>'+(v===-1?'—':(v||0))+'</b></span>';
+    }).join('');
+    return '<div class="cw'+(spStaff===p.name?' on':'')+'" data-sp="'+esc(p.name)+'">'+
+      '<div class="n"><span>'+esc(p.name)+'</span><i>'+esc(p.id)+'</i></div>'+
+      '<div class="pg"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="s"><span>素材 <b style="color:#7dd3fc">'+(p.total||0)+'</b> 条</span><span>≥'+top+' 占 '+pct+'%</span></div>'+
+      '<div class="s" style="margin-top:4px;flex-wrap:wrap;gap:8px">'+tiersTxt+'</div>'+
+      (p.err?'<div class="s" style="color:#fda4af;margin-top:4px">这轮没拉到，看脚本日志</div>':'')+
+      '</div>';
+  }).join('');
+
+  /* 档位筛选 */
+  var box=document.getElementById('spTier');
+  box.innerHTML='<b data-st="0"'+(spTier?'':' class="on"')+'>全部档位</b>'+
+    tiers.slice().reverse().map(function(t){
+      return '<b data-st="'+t+'"'+(spTier===t?' class="on"':'')+'>≥'+t+'</b>';
+    }).join('');
+
+  /* 表：人 × 剧 */
+  var rows=[];
+  SPEND.staff.forEach(function(p){
+    if(spStaff && spStaff!==p.name) return;
+    var g={};
+    (p.rows||[]).forEach(function(r){
+      if(spTier && !(r.t>=spTier)) return;
+      var k=String(r.bid||r.cid||'');
+      if(!g[k]) g[k]={name:spName(r),bid:String(r.bid||''),cids:[],max:0,dist:{}};
+      g[k].cids.push(String(r.cid||''));
+      if((r.t||0)>g[k].max) g[k].max=r.t||0;
+      var tt=r.t||0; g[k].dist[tt]=(g[k].dist[tt]||0)+1;
+    });
+    Object.keys(g).forEach(function(k){ g[k].p=p; rows.push(g[k]); });
+  });
+  rows.sort(function(x,y){ return y.max-x.max || y.cids.length-x.cids.length; });
+  setTxt('spC',rows.length); setTxt('tS',rows.length);
+
+  document.getElementById('spTb').innerHTML=rows.length?rows.map(function(g,i){
+    var key='sp'+i;
+    var dist=tiers.slice().reverse().filter(function(t){ return (g.dist[t]||0)>0; })
+      .map(function(t){ return '<span class="tag '+(t>=1000?'undo':'tier')+'">≥'+t+' · '+(g.dist[t]||0)+'</span>'; }).join('');
+    var det='';
+    if(spOpen[key]){
+      det='<tr class="det"><td></td><td colspan="5"><div class="dbox">'+
+        '<div class="cs">'+g.cids.map(function(c){return '<code data-copy="'+c+'">'+c+'</code>';}).join('')+'</div>'+
+        '<div class="dacts"><button class="btn pri" data-copy="'+g.cids.join(' ')+'">复制这些 CID（'+g.cids.length+'）</button>'+
+        '<button class="btn" data-copy="'+g.bid+'">复制 bid</button></div></div></td></tr>';
+    }
+    return '<tr class="main" data-spk="'+key+'"><td class="name">'+esc(g.name)+
+      (g.bid?'':' <span class="tag unk">无 bid</span>')+'</td>'+
+      '<td><span class="tag do">'+esc(g.p.name)+'</span></td>'+
+      '<td class="num" style="color:#8ea0bd">'+esc(g.p.id)+'</td>'+
+      '<td class="r num ton">'+g.cids.length+'</td>'+
+      '<td class="r num">'+(g.max?('≥'+g.max):'<span class="z">未验到</span>')+tierBar({t1000:g.max>=1000?1:0,t500:g.max>=500,t300:g.max>=300,t100:g.max>=100,t50:g.max>=50,t10:g.max>=10})+'</td>'+
+      '<td>'+dist+'</td></tr>'+det;
+  }).join(''):'<tr><td colspan="6"><div class="empty">当前筛选下没有消耗数据</div></td></tr>';
+}
+
 /* ---------------- 交互 ---------------- */
 document.addEventListener('click',function(ev){
   var cp=ev.target.closest('[data-copy]');
@@ -455,8 +574,14 @@ document.addEventListener('click',function(ev){
     copy(v, v.length>44?(v.split(/\s+/).filter(Boolean).length+' 条 CID 已复制'):'已复制');
     return;}
   var cw=ev.target.closest('.cw');
-  if(cw){ gapStaff=cw.dataset.sf||''; paintGap(); return; }
+  if(cw){
+    if(cw.dataset.sp!==undefined&&cw.closest('#spCrew')){
+      spStaff=(spStaff===cw.dataset.sp?'':cw.dataset.sp); paintSpend(); return;
+    }
+    gapStaff=cw.dataset.sf||''; paintGap(); return;
+  }
   var tr=ev.target.closest('tr.main');
+  if(tr&&tr.dataset.spk){ spOpen[tr.dataset.spk]=!spOpen[tr.dataset.spk]; paintSpend(); return; }
   if(tr&&tr.closest('#tb')){opened[tr.dataset.i]=!opened[tr.dataset.i];paintTable();}
 });
 document.querySelectorAll('th.s').forEach(function(th){
@@ -474,6 +599,7 @@ function showTab(v){
   document.querySelectorAll('.tabs b').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
   if(v==='gap') paintGap();
+  if(v==='spend') paintSpend();
   if(v==='all') paintTable();
   if(v==='today') paintA();
   window.scrollTo({top:0,behavior:'smooth'});
@@ -520,7 +646,8 @@ document.addEventListener('keydown',function(ev){
   else if(ev.key==='Escape'){ if(qe&&document.activeElement===qe){ qe.value=''; paintTable(); qe.blur(); } }
   else if(ev.key==='1') showTab('today');
   else if(ev.key==='2') showTab('gap');
-  else if(ev.key==='3') showTab('all');
+  else if(ev.key==='3') showTab('spend');
+  else if(ev.key==='4') showTab('all');
   else if((ev.key==='k'||ev.key==='K')&&(ev.metaKey||ev.ctrlKey)){ ev.preventDefault(); if(qe)qe.focus(); }
 });
 document.getElementById('allcopy').addEventListener('click',function(){
@@ -580,7 +707,24 @@ document.getElementById('exp').addEventListener('click',function(){
   });
 })();
 
+/* 消耗页 */
+(function(){
+  var st=document.getElementById('spTier');
+  if(st) st.addEventListener('click',function(ev){
+    var b=ev.target.closest('b[data-st]'); if(!b) return;
+    spTier=Number(b.dataset.st)||0;
+    spTierChip(); paintSpend();
+  });
+  var rf=document.getElementById('spRefresh');
+  if(rf) rf.addEventListener('click',function(){ spLoad(rf); });
+})();
+function spTierChip(){
+  var st=document.getElementById('spTier'); if(!st) return;
+  st.querySelectorAll('b').forEach(function(x){ x.classList.toggle('on', Number(x.dataset.st||0)===spTier); });
+}
+
 paintTypeSeg();
 refresh();
 showTab('today');
 setTimeout(function(){ pullDQ(null); },120);
+setTimeout(function(){ spLoad(null); },800);

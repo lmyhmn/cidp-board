@@ -266,6 +266,7 @@ code:hover{border-color:rgba(34,211,238,.6);color:#e6f9ff;background:rgba(34,211
   <div class="tabs" id="tabs">
     <b data-v="today" class="on">今日<em id="tA">0</em></b>
     <b data-v="gap">后期缺口<em id="tC">0</em></b>
+    <b data-v="spend">消耗<em id="tS">—</em></b>
     <b data-v="all">全量明细<em id="tT">0</em></b>
   </div>
 
@@ -303,6 +304,28 @@ code:hover{border-color:rgba(34,211,238,.6);color:#e6f9ff;background:rgba(34,211
         <tbody id="tbC"></tbody>
       </table></div>
       <div id="ctempty"></div>
+    </div>
+  </section>
+
+  <!-- 消耗 -->
+  <section class="view" id="v-spend">
+    <div class="blk">
+      <div class="h2">三位后期 × 消耗监测 <em id="spC">—</em></div>
+      <div class="note" id="spNote">按工号看素材消耗：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411。口径与油猴面板「消耗监测」一致（今天 · 过审≤N天 · 消耗≥档位），脚本每轮巡检顺手采集，只换工号。</div>
+      <div class="crew" id="spCrew"></div>
+      <div class="tools">
+        <div class="seg" id="spTier"></div>
+        <span style="flex:1 1 auto"></span>
+        <button class="btn" id="spRefresh">刷新消耗数据</button>
+      </div>
+      <div class="sum" id="spSum"></div>
+      <div class="tbwrap"><table>
+        <thead><tr>
+          <th>剧名</th><th>后期</th><th>工号</th><th class="r">素材</th><th class="r">最高档</th><th>档位分布</th>
+        </tr></thead>
+        <tbody id="spTb"></tbody>
+      </table></div>
+      <div id="spEmpty"></div>
     </div>
   </section>
 
