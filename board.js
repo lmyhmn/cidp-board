@@ -196,13 +196,25 @@ function buildIdx(q){
 }
 function matchOne(idx,name,bid){
   var out={did:[],how:'none',score:0,hit:'',nf:false};
+  var k=nrm(name);
+  /* bid 只当加速：命中 bid 之后还要并上按剧名命中的那一份，
+     否则「一张表填了 bid、另一张表只写剧名」时会把另一个人漏掉 */
+  function mergeBy(did,how,hit){
+    out.did=did.slice(); out.how=how; out.hit=hit;
+    if(k&&idx.byName[k]){
+      idx.byName[k].did.forEach(function(s){ if(out.did.indexOf(s)<0) out.did.push(s); });
+      if(how==='bid'&&out.did.length) out.how='bid';
+    }
+    return out;
+  }
   var b=String(bid||'').replace(/\D/g,'');
   if(b&&idx.byBid[b]){
     var v=idx.byBid[b], s=String(v.staff||v||'');
-    out.did=s.split('|').filter(Boolean); out.how='bid'; out.hit=(v.name||b); out.score=1; return out;
+    out.score=1;
+    return mergeBy(s.split('|').filter(Boolean),'bid',(v.name||b));
   }
-  var k=nrm(name); if(!k) return out;
-  if(idx.byName[k]){ out.did=idx.byName[k].did.slice(); out.how='exact'; out.hit=idx.byName[k].name; out.score=1; return out; }
+  if(!k) return out;
+  if(idx.byName[k]){ out.score=1; return mergeBy(idx.byName[k].did,'exact',idx.byName[k].name); }
   if(idx.nf[k]){ out.how='nofill'; out.hit=idx.nf[k]; out.nf=true; return out; }
   var best=null,bs=0,bhow='';
   idx.list.forEach(function(it){
