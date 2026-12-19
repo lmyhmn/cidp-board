@@ -3,7 +3,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>素材剧目指挥台</title>
+<title>素材总看板</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -295,7 +295,7 @@ code:hover{border-color:rgba(34,211,238,.6);color:#e6f9ff;background:rgba(34,211
 
   <div class="hud">
     <div class="hr1">
-      <div class="brand"><span class="dot"></span><span>素材剧目指挥台</span></div>
+      <div class="brand"><span class="dot"></span><span>素材总看板</span></div>
       <div class="pill">快照 <b id="stamp">—</b></div>
       <div class="pill" id="mPill">共 <b id="mTot">0</b> 部 · <b id="mCid">0</b> 条 CID</div>
       <div class="sp"></div>
@@ -467,7 +467,7 @@ code:hover{border-color:rgba(34,211,238,.6);color:#e6f9ff;background:rgba(34,211
     window.__DM = meta.dm || {};
     window.__DMQ = meta.dmq || {};
     window.__SNAP_STAMP = p.stamp || '';
-    document.title = '素材剧目指挥台 ' + (p.stamp || '');
+    document.title = '素材总看板 ' + (p.stamp || '');
     var st = document.getElementById('stamp'); if (st) st.textContent = p.stamp || '—';
     var tot = document.getElementById('mTot'); if (tot) tot.textContent = (p.data || []).length;
     if (!window.__DATA.length) { fail('这一轮快照是空的（0 部剧），先回脚本拉一轮再发布'); return; }

@@ -515,7 +515,7 @@ function paintTable(){
   a.forEach(function(d,idx){
     var t=d.type||'未分类';
     h+='<tr class="main" data-i="'+idx+'"><td class="name">'+esc(d.name||'（未命名）')+
-      (d.done?' <span class="tag do">做过</span>':'')+
+      (staffOf(d).length?' <span class="tag do">做过</span>':'')+
       (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+
       '</td><td class="num">'+(d.online||'<span class="z">未知</span>')+'</td>'+
       '<td class="r num">'+(d.days==null?'<span class="z">-</span>':d.days)+'</td>'+
@@ -536,7 +536,18 @@ function paintTable(){
   var te=document.getElementById('tempty');
   if(te) te.innerHTML=a.length?'':'<div class="empty" style="margin-top:10px">当前筛选条件下没有剧</div>';
 }
+/* 「做过没做过」以映射（组内表）为准，采集自带的 done 只当补充 —— 否则会出现
+   表格行里写着栾家林、点开详情却说「没做过」的矛盾 */
+function doneInfo(d){
+  var mine=staffOf(d), oth=othersOf(d);
+  if(mine.length) return {txt:'我们做过',who:mine.join('、'),color:'#93c5fd',ok:true};
+  if(oth.length) return {txt:'别人做过',who:oth.join('、'),color:'#cbd5e1',ok:true};
+  if(d.dnf) return {txt:'表里有·没填后期',who:'',color:'#fcd34d',ok:false};
+  if(d.done) return {txt:'我们做过',who:'采集标记',color:'#93c5fd',ok:true};
+  return {txt:'没做过',who:'',color:'#fda4af',ok:false};
+}
 function detail(d){
+  var dI=doneInfo(d);
   var rows='';
   [1000,500,300,100,50,10].forEach(function(k){
     var cs=d.cids[k]||[]; if(!cs.length) return;
@@ -555,7 +566,7 @@ function detail(d){
     '<span>上线 <b>'+(d.online||'未知')+'</b></span>'+
     '<span>体裁 <b>'+(d.type||'未分类')+'</b>'+(d.tsrc==='表'?' <span class="tag man">按组内表</span>':'')+'</span>'+
     '<span>共 <b>'+d.n+'</b> 条</span>'+
-    '<span>'+(d.done?'<b style="color:#93c5fd">我们做过</b>':'<b style="color:#fda4af">没做过</b>')+'</span></div>'+
+    '<span style="color:'+dI.color+'"><b>'+esc(dI.txt)+'</b>'+(dI.who?('（'+esc(dI.who)+'）'):'')+'</span></div>'+
     (rows||'<div class="drow"><div class="k">-</div><div class="cs"><span class="z">没有档位数据</span></div></div>')+
     '<div class="dacts"><button class="btn pri" data-copy="'+allCids(d).join(' ')+'">复制全部（'+d.n+'）</button>'+btns+'</div>'+
     '</div></td></tr>';
