@@ -371,7 +371,8 @@ code:hover{border-color:rgba(34,211,238,.6);color:#e6f9ff;background:rgba(34,211
     var tot = document.getElementById('mTot'); if (tot) tot.textContent = (p.data || []).length;
     if (!window.__DATA.length) { fail('这一轮快照是空的（0 部剧），先回脚本拉一轮再发布'); return; }
     var s = document.createElement('script');
-    s.src = './board.js?v=' + String(p.stamp || '0').replace(/[^0-9]/g, '');
+    /* 用时间戳带 cache-buster：Pages 对静态文件给了 max-age=600，改完壳后旧 board.js 会被浏览器缓存 10 分钟 */
+    s.src = './board.js?v=' + String(p.stamp || '0').replace(/[^0-9]/g, '') + '-' + Date.now();
     s.onerror = function () { fail('board.js 没加载到：检查仓库里 board.js 是否和 index.html 同目录'); };
     document.body.appendChild(s);
   }
