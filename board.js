@@ -1,10 +1,13 @@
+/* 素材剧目指挥台 —— 渲染层
+   数据：data/latest.json（window.__DATA）；后期名单映射：done_map.json（打开页面时自取，可用「同步映射」手动重拉）
+   口径：后期只认 GAP_STAFF（默认栾家林 / 胡忠燕 / 刘明宇）；体裁以组内表为准（漫表=动态漫，普通表=仿真人） */
+
 var SNAP_STAMP = (window.__SNAP_STAMP || '');
 var DATA = window.__DATA || [];
 var DM = window.__DM || {};
 var DMQ = window.__DMQ || {};
 var DM_SRC = 'live';
 
-// 线上映射：每天早 9 点由本机任务重建并提交，页面打开时自己取一次；取不到就用内嵌快照
 var DM_URLS = ['https://lmyhmn.github.io/cidp-board/done_map.json','../done_map.json','./done_map.json'];
 var GAP_STAFF = (DM.staff || []).slice();
 var COV_FROM = '';
@@ -12,11 +15,13 @@ var gapStaff = '';
 var gapWin = '';
 var opened = {};
 var sortK = 'score', asc = false, tw = 0, tf = '';
+var TAB = 'today';
 
+/* ---------------- 基础工具 ---------------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');
-  clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},1600);}
+function toast(t){var el=document.getElementById('toast');if(!el)return;el.textContent=t;el.classList.add('on');
+  clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},1700);}
 function copy(v,tip){
   var done=false;
   try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v);done=true;} }catch(e){}
@@ -27,13 +32,39 @@ function copy(v,tip){
 function allCids(d){var o=[];[1000,500,300,100,50,10].forEach(function(k){o=o.concat(d.cids[k]||[]);});return o;}
 function topTier(d){if(d.t1000)return 1000;if(d.t500)return 500;if(d.t300)return 300;if(d.t100)return 100;if(d.t50)return 50;if(d.t10)return 10;return 0;}
 function tierTag(d){var t=topTier(d);return t?('≥'+t):'未验到';}
+function typeCls(t){return t==='仿真人'?'ai':(t==='动态漫'?'man':'unk');}
+function tierBar(d){
+  var t=topTier(d); if(!t) return '';
+  var w=Math.max(6,Math.min(46,Math.round(t/1000*46)));
+  return '<span class="mini'+(t>=1000?' k1':'')+'"><i style="width:'+w+'px"></i></span>';
+}
+function setTxt(id,v){var el=document.getElementById(id); if(el) el.textContent=v;}
+function countUp(id,to){
+  var el=document.getElementById(id); if(!el) return;
+  var from=Number(String(el.textContent).replace(/[^\d]/g,''))||0;
+  if(from===to){el.textContent=to;return;}
+  var t0=performance.now(), dur=520;
+  function step(t){
+    var p=Math.min(1,(t-t0)/dur), e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(from+(to-from)*e);
+    if(p<1) requestAnimationFrame(step);
+  }
+  requestAnimationFrame(step);
+}
+function setBar(id,pct){
+  var el=document.getElementById(id);
+  if(el) el.style.width=Math.max(0,Math.min(100,pct))+'%';
+}
 
+/* ---------------- 筛选（明细） ---------------- */
 function pass(d){
   if(tw && !(d.days!=null && d.days>=0 && d.days<=tw)) return false;
   if(tf && (d.type||'未分类')!==tf) return false;
-  if(document.getElementById('onlyA').checked && !(d.days!=null&&d.days>=0&&d.days<=3)) return false;
-  if(document.getElementById('onlyU').checked && d.done) return false;
-  var q=String(document.getElementById('q').value||'').trim().toLowerCase();
+  var oa=document.getElementById('onlyA'), ou=document.getElementById('onlyU');
+  if(oa && oa.checked && !(d.days!=null&&d.days>=0&&d.days<=3)) return false;
+  if(ou && ou.checked && d.done) return false;
+  var qe=document.getElementById('q');
+  var q=String(qe?qe.value:'').trim().toLowerCase();
   if(q){
     var hay=(d.name+' '+d.bid+' '+d.aweme).toLowerCase();
     if(hay.indexOf(q)<0) return false;
@@ -51,123 +82,191 @@ function filtered(){
   });
   return a;
 }
-function typeCls(t){return t==='仿真人'?'ai':(t==='动态漫'?'man':'unk');}
-function cardHtml(d,opt){
-  var t=d.type||'未分类';
-  var tags='<span class="tag '+typeCls(t)+'">'+esc(t)+'</span>';
-  if(d.days!=null&&d.days>=0&&d.days<=3) tags+='<span class="tag new">新上架 '+d.days+'天</span>';
-  else if(d.days!=null&&d.days>=0) tags+='<span class="tag">'+d.days+'天前</span>';
-  if(opt&&opt.undo) tags+='<span class="tag undo">没做过</span>';
-  var line='';
-  if(opt&&opt.market){
-    line='<div class="r">'+tags+'<span>上架 <b>'+(d.online||'未知')+'</b></span>'+
-      (d.n?(' · 我们已有 <b>'+d.n+'</b> 条'):' · 我们<b>还没圈到</b>素材')+'</div>';
-  }else{
-    line='<div class="r">'+tags+'<span>素材 <b>'+d.n+'</b> 条</span>·<span class="tag tier">'+tierTag(d)+'</span>'+
-      (d.unv?('·<span style="color:#b45309">未验 '+d.unv+'</span>'):'')+'</div>';
-  }
-  var acts='';
-  if(!opt||!opt.market){
-    acts='<div class="acts"><button class="btn" data-copy="'+allCids(d).join(' ')+'">复制 CID（'+d.n+'）</button>'+
-      (d.t1000?'<button class="btn" data-copy="'+(d.cids[1000]||[]).join(' ')+'">只复制 ≥1000</button>':'')+'</div>';
-  }
-  return '<div class="cd"><div class="n">'+esc(d.name||'（未命名）')+'</div>'+line+acts+'</div>';
+
+/* ---------------- KPI ---------------- */
+function staffOf(d){ return (d.ds||[]).filter(function(s){return GAP_STAFF.indexOf(s)>=0;}); }
+function othersOf(d){ return (d.ds||[]).filter(function(s){return GAP_STAFF.indexOf(s)<0;}); }
+function paintKPI(){
+  var run=DATA.filter(function(d){return d.n>0;});
+  var cid=DATA.reduce(function(a,d){return a+d.n;},0);
+  var nw=DATA.filter(function(d){return d.n>0&&d.days!=null&&d.days>=0&&d.days<=3;}).length;
+  var none=run.filter(function(d){return !staffOf(d).length;}).length;
+  var tier=DATA.filter(function(d){return d.t1000>0;}).length;
+  countUp('kRun',run.length); countUp('kCid',cid); countUp('kNew',nw);
+  countUp('kNone',none); countUp('kTier',tier);
+  var m=Math.max(1,run.length);
+  setBar('kRunB',100); setBar('kCidB',100); setBar('kNewB',Math.round(nw/m*100));
+  setBar('kNoneB',Math.round(none/m*100)); setBar('kTierB',Math.round(tier/m*100));
+  setTxt('mCid',cid);
+  setTxt('tA',nw); setTxt('tC','(…)'); setTxt('tT',DATA.length);
 }
 
+/* ---------------- 卡片 ---------------- */
+function cardHtml(d){
+  var t=d.type||'未分类';
+  var tags='<span class="tag '+typeCls(t)+'">'+esc(t)+'</span>';
+  if(d.days!=null&&d.days>=0&&d.days<=3) tags+='<span class="tag new">新上架 '+d.days+' 天</span>';
+  else if(d.days!=null&&d.days>=0) tags+='<span class="tag">'+d.days+' 天前</span>';
+  tags+='<span class="tag tier">'+tierTag(d)+'</span>';
+  return '<div class="cd"><div class="cdt">'+esc(d.name||'（未命名）')+'</div>'+
+    '<div class="tags">'+tags+'</div>'+
+    '<div class="info"><span>素材 <b>'+d.n+'</b> 条</span><span>上架 <b>'+(d.online||'未知')+'</b></span>'+
+    (d.unv?('<span style="color:#b45309">未验 '+d.unv+'</span>'):'')+'</div>'+
+    '<div class="acts"><button class="btn" data-copy="'+allCids(d).join(' ')+'">复制 CID（'+d.n+'）</button>'+
+    (d.t1000?'<button class="btn ghost" data-copy="'+(d.cids[1000]||[]).join(' ')+'">只复制 ≥1000</button>':'')+
+    '</div></div>';
+}
+function cardPrio(d,rank){
+  var t=d.type||'未分类';
+  var did=staffOf(d).concat(othersOf(d));
+  var tail=did.length?('<span>已有人做：<b>'+esc(othersOf(d).join('、'))+'</b></span>')
+                     :(d.dnf?('<span style="color:#fcd34d">表里有·没填后期</span>')
+                     :(COV_FROM&&d.online&&String(d.online)<COV_FROM?('<span style="color:#fbbf24">上线早于表起始</span>')
+                     :'<span style="color:#fda4af">表里查无此剧</span>'));
+  return '<div class="cd"><div class="rank">'+rank+'</div>'+
+    '<div class="cdt">'+esc(d.name||'（未命名）')+'</div>'+
+    '<div class="tags"><span class="tag '+typeCls(t)+'">'+esc(t)+'</span>'+
+      '<span class="tag tier">'+tierTag(d)+'</span>'+
+      (d.days!=null&&d.days>=0&&d.days<=3?'<span class="tag new">新 '+d.days+' 天</span>':'')+
+      (did.length?'<span class="tag do">别人做过</span>':'<span class="tag undo">没人做过</span>')+'</div>'+
+    '<div class="info"><span>素材 <b>'+d.n+'</b> 条</span><span>上架 <b>'+(d.online||'未知')+'</b></span>'+tail+'</div>'+
+    '<div class="acts"><button class="btn pri" data-copy="'+allCids(d).join(' ')+'">复制 CID（'+d.n+'）</button></div></div>';
+}
 function paintA(){
   var a=DATA.filter(function(d){return d.days!=null&&d.days>=0&&d.days<=3&&d.n>0;})
     .sort(function(x,y){return y.score-x.score||y.n-x.n;});
-  document.getElementById('cA').textContent=a.length;
+  setTxt('cA',a.length);
   document.getElementById('listA').innerHTML=a.length?a.map(function(d){return cardHtml(d);}).join(''):
     '<div class="empty">最近 3 天没有新上架又跑到素材的剧</div>';
+
+  var p=DATA.filter(function(d){return d.n>0 && !staffOf(d).length && !othersOf(d).length && !d.dnf;})
+    .sort(function(x,y){return y.score-x.score||y.n-x.n;});
+  setTxt('cP',p.length);
+  document.getElementById('listP').innerHTML=p.length?p.slice(0,12).map(function(d,i){return cardPrio(d,i+1);}).join(''):
+    '<div class="empty">没有“三位都没做”的在跑剧</div>';
+}
+
+/* ---------------- 人员矩阵 ---------------- */
+function paintCrew(){
+  var box=document.getElementById('crew'); if(!box) return;
+  var run=DATA.filter(function(d){return d.n>0;});
+  box.innerHTML=GAP_STAFF.map(function(s){
+    var done=0; run.forEach(function(d){ if((d.ds||[]).indexOf(s)>=0) done++; });
+    var miss=run.length-done;
+    var pct=run.length?Math.round(done/run.length*100):0;
+    return '<div class="cw'+(pct<50?' warn':'')+(gapStaff===s?' on':'')+'" data-sf="'+esc(s)+'">'+
+      '<div class="n"><span>'+esc(s)+'</span><i>做了 '+pct+'%</i></div>'+
+      '<div class="pg"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="s"><span>已做 <b style="color:#6ee7b7">'+done+'</b> 部</span><span>缺 <b>'+miss+'</b> 部</span></div>'+
+      '</div>';
+  }).join('')+'<div class="cw'+(gapStaff===''?' on':'')+'" data-sf="">'+
+    '<div class="n"><span>三位一起看</span><i>合计</i></div>'+
+    '<div class="pg"><i style="width:100%"></i></div>'+
+    '<div class="s"><span>在跑 <b style="color:#7dd3fc">'+run.length+'</b> 部</span><span>点卡片可只看该人缺口</span></div></div>';
+}
+
+/* ---------------- 缺口分类 ---------------- */
+function classify(d){
+  var did=d.ds||[];
+  var mine=did.filter(function(s){return GAP_STAFF.indexOf(s)>=0;});
+  var others=did.filter(function(s){return GAP_STAFF.indexOf(s)<0;});
+  var kind;
+  if(mine.length && mine.length===GAP_STAFF.length) kind='full';
+  else if(mine.length) kind='partial';
+  else if(others.length) kind='other';
+  else if(d.dnf||d.dsf==='nofill') kind='nofill';
+  else if(COV_FROM && d.online && String(d.online)<COV_FROM) kind='old';
+  else kind='missing';
+  return {did:did,mine:mine,others:others,kind:kind};
 }
 function paintGap(){
   var box=document.getElementById('tbC'), head=document.getElementById('thC'), sum=document.getElementById('sumC');
   var staff=GAP_STAFF;
-  if(!staff.length){ box.innerHTML=''; document.getElementById('cC').textContent='0';
+  paintCrew();
+  if(!staff.length){ box.innerHTML=''; head.innerHTML=''; setTxt('cC',0);
     document.getElementById('ctempty').innerHTML='<div class="empty">没有后期名单</div>'; return; }
-  var h='<th>剧名</th><th>上架</th><th class="r">档位</th><th class="r">素材</th>';
-  staff.forEach(function(s){ h+='<th class="ctr">'+esc(s)+'</th>'; });
-  h+='<th>缺口</th>';
-  head.innerHTML=h;
+  head.innerHTML='<th>剧名</th><th>上架</th><th class="r">档位</th><th class="r">素材</th>'+
+    staff.map(function(s){return '<th class="ctr">'+esc(s)+'</th>';}).join('')+'<th>缺口</th>';
 
-  // 汇总按全量在跑剧算，不受筛选影响
-  var tot=0, noneN=0, partN=0, fullN=0, otherN=0, nfN=0, noRecN=0, oldN=0, cnt={};
+  var tot=0,noneN=0,partN=0,fullN=0,otherN=0,nfN=0,noRecN=0,oldN=0,cnt={};
   staff.forEach(function(s){ cnt[s]=0; });
   DATA.forEach(function(d){
     if(!(d.n>0)) return;
     if(gapWin==='up7' && !(d.days!=null && d.days>=0 && d.days<=7)) return;
     if(gapWin==='new7' && !(d.newN>0)) return;
     tot++;
-    var did=d.ds||[];
-    var mine=did.filter(function(s){return staff.indexOf(s)>=0;});
-    var others=did.filter(function(s){return staff.indexOf(s)<0;});
-    if(!mine.length){
+    var c=classify(d);
+    if(c.kind==='full') fullN++;
+    else if(c.kind==='partial') partN++;
+    else {
       noneN++;
-      if(others.length) otherN++;          // 三位没做，但别人做过
-      else if(d.dnf) nfN++;                // 表里登记了，没写后期
-      else if(COV_FROM && d.online && String(d.online)<COV_FROM) oldN++;   // 上架早于表起始
-      else if(!did.length && d.dsf!=='nofill') noRecN++;   // 表里查无此剧
+      if(c.kind==='other') otherN++;
+      else if(c.kind==='nofill') nfN++;
+      else if(c.kind==='old') oldN++;
+      else noRecN++;
     }
-    else if(staff.every(function(s){return did0(did,s);})) fullN++;
-    else partN++;
-    staff.forEach(function(s){ if(did.indexOf(s)<0) cnt[s]++; });
+    staff.forEach(function(s){ if(c.did.indexOf(s)<0) cnt[s]++; });
   });
-  sum.innerHTML='<span class="chip">在跑<b>'+tot+'</b>部</span>'+
-    '<span class="chip">三位都做过<b>'+fullN+'</b>部</span>'+
-    '<span class="chip">三位里有人做过<b>'+partN+'</b>部</span>'+
-    '<span class="chip'+(noneN?' hot':'')+'">三位都没做<b>'+noneN+'</b>部</span>'+
-    '<span class="chip">其中别人做过<b>'+otherN+'</b>部</span>'+
-    '<span class="chip">表里没填后期<b>'+nfN+'</b>部</span>'+
-    '<span class="chip">上线早于表起始<b>'+oldN+'</b>部</span>'+
-    '<span class="chip">表里查无此剧<b>'+noRecN+'</b>部</span>'+
-    staff.map(function(s){return '<span class="chip">'+esc(s)+'缺<b>'+cnt[s]+'</b>部</span>';}).join('');
+  sum.innerHTML='<span class="chip">在跑<b>'+tot+'</b></span>'+
+    '<span class="chip ok">三位都做过<b>'+fullN+'</b></span>'+
+    '<span class="chip warn">有人做过<b>'+partN+'</b></span>'+
+    '<span class="chip'+(noneN?' hot':'')+'">三位都没做<b>'+noneN+'</b></span>'+
+    '<span class="chip">别人做过<b>'+otherN+'</b></span>'+
+    '<span class="chip">表里没填后期<b>'+nfN+'</b></span>'+
+    '<span class="chip">上线早于表起始<b>'+oldN+'</b></span>'+
+    '<span class="chip">查无此剧<b>'+noRecN+'</b></span>'+
+    staff.map(function(s){return '<span class="chip">'+esc(s)+'缺<b>'+cnt[s]+'</b></span>';}).join('');
+  setTxt('kNone',noneN); setBar('kNoneB',tot?Math.round(noneN/tot*100):0);
 
   var a=[];
   DATA.forEach(function(d){
     if(!(d.n>0)) return;
     if(gapWin==='up7' && !(d.days!=null && d.days>=0 && d.days<=7)) return;
     if(gapWin==='new7' && !(d.newN>0)) return;
-    var did=d.ds||[];
-    var miss=staff.filter(function(s){return did.indexOf(s)<0;});
-    if(!miss.length) return;
-    if(gapStaff && did.indexOf(gapStaff)>=0) return;
-    if(document.getElementById('onlyNone').checked && did.filter(function(s){return staff.indexOf(s)>=0;}).length) return;
-    a.push({d:d,did:did,miss:miss});
+    var c=classify(d);
+    if(c.kind==='full') return;
+    if(gapStaff && c.did.indexOf(gapStaff)>=0) return;
+    var onlyNone=document.getElementById('onlyNone');
+    if(onlyNone && onlyNone.checked && c.mine.length) return;
+    a.push({d:d,c:c});
   });
-  a.sort(function(x,y){ return x.did.length-y.did.length || y.d.score-x.d.score || y.d.n-x.d.n; });
-  document.getElementById('cC').textContent=a.length;
+  a.sort(function(x,y){ return x.c.did.length-y.c.did.length || y.d.score-x.d.score || y.d.n-x.d.n; });
+  setTxt('cC',a.length); setTxt('tC',a.length);
 
   box.innerHTML=a.map(function(r){
-    var d=r.d;
-    var did=r.did;
-    var mine=did.filter(function(s){return staff.indexOf(s)>=0;});
-    var others=did.filter(function(s){return staff.indexOf(s)<0;});
+    var d=r.d,c=r.c;
+    var miss=staff.filter(function(s){return c.did.indexOf(s)<0;});
     var cells=staff.map(function(s){
-      return did0(did,s)?'<td class="ctr"><span class="ok">✓</span></td>':'<td class="ctr"><span class="miss">缺</span></td>';
+      return c.did.indexOf(s)>=0
+        ? '<td class="ctr"><span class="ok">✓</span></td>'
+        : '<td class="ctr"><span class="miss">缺</span></td>';
     }).join('');
     var gapTxt;
-    if(mine.length) gapTxt='<span class="miss soft">缺 '+esc(r.miss.join('、'))+'</span>';
-    else if(others.length) gapTxt='<span class="tag" style="background:rgba(148,163,184,.16);color:#cbd5e1;border-color:rgba(148,163,184,.3)">已有人做：'+esc(others.join('、'))+'</span>';
-    else if(d.dnf||d.dsf==='nofill') gapTxt='<span class="tag" style="background:rgba(251,191,36,.14);color:#fcd34d;border-color:rgba(251,191,36,.3)" title="组内表里有这部剧，但那一行没写后期">表里有·没填后期</span>';
-    else if(COV_FROM && d.online && String(d.online)<COV_FROM) gapTxt='<span class="tag" title="这部剧上架比组内表最早的日子表还早，表里根本没有那几天的记录">上线早于表起始·查不到</span>';
+    if(c.mine.length) gapTxt='<span class="miss soft">缺 '+esc(miss.join('、'))+'</span>';
+    else if(c.kind==='other') gapTxt='<span class="tag do">已有人做：'+esc(c.others.join('、'))+'</span>';
+    else if(c.kind==='nofill') gapTxt='<span class="tag" style="background:rgba(251,191,36,.14);color:#fcd34d;border-color:rgba(251,191,36,.3)" title="组内表里有这部剧，但那行没写后期">表里有·没填后期</span>';
+    else if(c.kind==='old') gapTxt='<span class="tag" title="上架比组内表最早的日子表还早，表里没有那几天记录">上线早于表起始·查不到</span>';
     else gapTxt='<span class="tag undo">表里查无此剧</span>';
+    var mk='';
+    if(d.dsf==='similar'||d.dsf==='contain')
+      mk=' <span class="tag sim" title="'+esc('按'+(d.dsf==='contain'?'剧名包含':'相似度')+'对上的组内记录：'+d.dmn+'（'+(d.dss||0)+'）')+'">≈'+(d.dss||'')+'</span>';
+    else if(d.dsf==='bid')
+      mk=' <span class="tag bid" title="'+esc('按 bid 对上的组内记录：'+(d.dmn||''))+'">bid</span>';
+    else if(d.dsf==='exact')
+      mk=' <span class="tag" style="opacity:.5">剧名对上</span>';
     return '<tr class="main"><td class="name">'+esc(d.name||'（未命名）')+
-      (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+
-      (d.dsf==='similar'||d.dsf==='contain'
-        ? ' <span class="tag" style="background:rgba(251,191,36,.15);color:#fcd34d;border-color:rgba(251,191,36,.3)" title="'+
-          esc('按'+(d.dsf==='contain'?'剧名包含':'相似度')+'对上的组内记录：'+d.dmn+'（'+(d.dss||0)+'）')+'">≈'+(d.dss||'')+'</span>'
-        : (d.dsf==='bid'?' <span class="tag" style="background:rgba(96,165,250,.14);color:#93c5fd" title="按 bid 对上的组内记录：'+esc(d.dmn)+'">bid对上</span>':''))+
-      '</td><td class="num">'+(d.online||'<span class="z">未知</span>')+'</td>'+
-      '<td class="r num">'+tierTag(d)+'</td><td class="r num ton">'+d.n+'</td>'+cells+
-      '<td>'+gapTxt+'</td></tr>';
+      (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+mk+'</td>'+
+      '<td class="num">'+(d.online||'<span class="z">未知</span>')+'</td>'+
+      '<td class="r num">'+tierTag(d)+tierBar(d)+'</td>'+
+      '<td class="r num ton">'+d.n+'</td>'+cells+'<td>'+gapTxt+'</td></tr>';
   }).join('');
-  document.getElementById('ctempty').innerHTML=a.length?'':'<div class="empty" style="margin-top:10px">'+
-    (document.getElementById('onlyNone').checked?'当前筛选下没有“三位都没做”的剧':'当前筛选下没有缺口')+'</div>';
+  document.getElementById('ctempty').innerHTML=a.length?'':
+    '<div class="empty" style="margin-top:10px">'+
+    ((document.getElementById('onlyNone')||{}).checked?'当前筛选下没有“三位都没做”的剧':'当前筛选下没有缺口')+'</div>';
 }
 function did0(arr,s){ for(var i=0;i<arr.length;i++){ if(arr[i]===s) return true; } return false; }
 
-/* ---------- 页面侧自己判“谁做过”，这样拉到线上映射就能当场重算 ---------- */
+/* ---------------- 页面侧自己判“谁做过” ---------------- */
 function nrm(s){
   var t=String(s==null?'':s);
   try{ t=t.normalize('NFKC'); }catch(e){}
@@ -200,8 +299,6 @@ function buildIdx(q){
 function matchOne(idx,name,bid){
   var out={did:[],how:'none',score:0,hit:'',nf:false};
   var k=nrm(name);
-  /* bid 只当加速：命中 bid 之后还要并上按剧名命中的那一份，
-     否则「一张表填了 bid、另一张表只写剧名」时会把另一个人漏掉 */
   function mergeBy(did,how,hit){
     out.did=did.slice(); out.how=how; out.hit=hit;
     if(k&&idx.byName[k]){
@@ -255,7 +352,7 @@ function applyDQ(q,src){
     var so=matchOne(idx,d.name,bid);
     d.ds=so.did; d.dsf=so.how; d.dss=so.score; d.dmn=so.hit; d.dnf=!!so.nf;
     /* 体裁以组内表为准：漫表里的剧=动态漫，普通表=仿真人；表里没有才用采集来的。
-       先按剧名（整部剧在漫画表/真人表里的多数归属），再退到 bid，最后退到相似命中的那条 */
+       先按剧名（整部剧在漫表/普通表的多数归属），再退到 bid，最后退到相似命中的那条 */
     var gk=nrm(d.name), gt=idx.g[gk];
     if(!gt&&bid) gt=idx.bg&&idx.bg[String(bid).replace(/\D/g,'')];
     if(!gt&&so.hit){ gt=idx.g[nrm(so.hit)]; }
@@ -266,15 +363,10 @@ function applyDQ(q,src){
   if(q.cov) COV_FROM=q.cov;
   if(Array.isArray(q.focus)&&q.focus.length&&q.focus.join('|')!==GAP_STAFF.join('|')){
     GAP_STAFF=q.focus.slice();
-    var sf=document.getElementById('sf');
-    if(sf) sf.innerHTML=[['','三位都看']].concat(GAP_STAFF.map(function(s){return [s,s];}))
-      .map(function(o,i){return '<b data-sf="'+o[0]+'"'+(i===0?' class="on"':'')+'>'+esc(o[1])+'</b>';}).join('');
     gapStaff='';
   }
   DM_SRC=src;
-  showDmUp(); paintGap();
-  try{ if(typeof paintA==='function') paintA(); }catch(e){}
-  try{ if(typeof paintTable==='function') paintTable(); }catch(e){}
+  showDmUp(); refresh();
   return true;
 }
 function pullDQ(btn){
@@ -282,7 +374,7 @@ function pullDQ(btn){
   if(typeof fetch!=='function'){ if(btn){ btn.textContent='不支持'; } return; }
   function next(){
     if(i>=DM_URLS.length){
-      if(btn){ btn.textContent='没取到'; setTimeout(function(){ btn.textContent='立即同步'; },2200); }
+      if(btn){ btn.textContent='没取到'; setTimeout(function(){ btn.textContent='同步映射'; },2200); }
       if(DM_SRC!=='live') showDmUp();
       return;
     }
@@ -294,45 +386,44 @@ function pullDQ(btn){
     }).then(function(q){
       if(!applyDQ(q,'live')) throw new Error('empty');
       if(btn) btn.textContent='已同步';
-      toast('已用线上映射重算缺口');
+      toast('已用线上映射重算');
     }).catch(function(){ next(); });
   }
   next();
 }
 
+/* ---------------- 明细表 ---------------- */
 function paintTable(){
-  var a=filtered();
-  var h='';
+  var a=filtered(), h='';
   a.forEach(function(d,idx){
     var t=d.type||'未分类';
     h+='<tr class="main" data-i="'+idx+'"><td class="name">'+esc(d.name||'（未命名）')+
-      (d.done?' <span class="tag" style="background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.28)">做过</span>':'')+
+      (d.done?' <span class="tag do">做过</span>':'')+
       (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+
       '</td><td class="num">'+(d.online||'<span class="z">未知</span>')+'</td>'+
       '<td class="r num">'+(d.days==null?'<span class="z">-</span>':d.days)+'</td>'+
       '<td><span class="tag '+typeCls(t)+'">'+esc(t)+'</span></td>'+
       '<td class="r num ton">'+d.n+'</td>'+
-      '<td class="r num">'+tierTag(d)+'</td>'+
+      '<td class="r num">'+tierTag(d)+tierBar(d)+'</td>'+
       '<td class="r num'+(d.t1000?' ton':'')+'">'+d.t1000+'</td>'+
-      '<td class="r num">'+d.t500+'</td>'+
-      '<td class="r num">'+d.t300+'</td>'+
+      '<td class="r num">'+d.t500+'</td><td class="r num">'+d.t300+'</td>'+
       '<td class="r num">'+d.t100+'</td>'+
       '<td class="r num">'+((d.cids[50]||[]).length?d.t50:'<span class="z">-</span>')+'</td>'+
       '<td class="r num">'+((d.cids[10]||[]).length?d.t10:'<span class="z">-</span>')+'</td></tr>';
     if(opened[idx]) h+=detail(d);
   });
   document.getElementById('tb').innerHTML=h;
-  document.getElementById('cnt').textContent='共 '+a.length+' / '+DATA.length+' 部';
-  document.getElementById('tempty').innerHTML=a.length?'':'<div class="empty" style="margin-top:10px">当前筛选条件下没有剧</div>';
+  setTxt('cnt',a.length+' / '+DATA.length+' 部');
+  setTxt('tT',DATA.length);
+  var te=document.getElementById('tempty');
+  if(te) te.innerHTML=a.length?'':'<div class="empty" style="margin-top:10px">当前筛选条件下没有剧</div>';
 }
 function detail(d){
   var rows='';
   [1000,500,300,100,50,10].forEach(function(k){
-    if(!(d.cids[k]||[]).length&&k!==100&&k!==300&&k!==500&&k!==1000) return;
-    var cs=d.cids[k]||[];
-    rows+='<div class="drow"><div class="k" style="color:#7dd3fc">≥'+k+'</div><div class="cs">'+
-      (cs.length?cs.map(function(c){return '<code data-copy="'+c+'">'+c+'</code>';}).join(''):
-        '<span style="color:#3f4a63;font-size:11px">0 条</span>')+'</div></div>';
+    var cs=d.cids[k]||[]; if(!cs.length) return;
+    rows+='<div class="drow"><div class="k" style="color:#7dd3fc">≥'+k+'（'+cs.length+'）</div><div class="cs">'+
+      cs.map(function(c){return '<code data-copy="'+c+'">'+c+'</code>';}).join('')+'</div></div>';
   });
   if(d.unv) rows+='<div class="drow"><div class="k" style="color:#b45309">未验到</div><div class="cs">'+
     '<span style="color:#b45309;font-size:11px">'+d.unv+' 条本轮没验到档位，下一轮重验</span></div></div>';
@@ -344,22 +435,26 @@ function detail(d){
     '<div class="dmeta"><span>bid <b>'+(d.bid?esc(d.bid):'未取到')+'</b></span>'+
     '<span>作品 id <b>'+(d.aweme?esc(d.aweme):'未取到')+'</b></span>'+
     '<span>上线 <b>'+(d.online||'未知')+'</b></span>'+
-    '<span>体裁 <b>'+(d.type||'未分类')+'</b></span>'+
+    '<span>体裁 <b>'+(d.type||'未分类')+'</b>'+(d.tsrc==='表'?' <span class="tag man">按组内表</span>':'')+'</span>'+
     '<span>共 <b>'+d.n+'</b> 条</span>'+
     '<span>'+(d.done?'<b style="color:#93c5fd">我们做过</b>':'<b style="color:#fda4af">没做过</b>')+'</span></div>'+
-    rows+'<div class="dacts"><button class="btn pri" data-copy="'+allCids(d).join(' ')+'">复制全部（'+d.n+'）</button>'+btns+'</div>'+
+    (rows||'<div class="drow"><div class="k">-</div><div class="cs"><span class="z">没有档位数据</span></div></div>')+
+    '<div class="dacts"><button class="btn pri" data-copy="'+allCids(d).join(' ')+'">复制全部（'+d.n+'）</button>'+btns+'</div>'+
     '</div></td></tr>';
 }
-function refresh(){ paintA(); paintGap(); paintTable(); }
 
-document.getElementById('mCid').textContent=DATA.reduce(function(a,d){return a+d.n;},0);
+function refresh(){ paintKPI(); paintA(); paintGap(); paintTable(); }
 
+/* ---------------- 交互 ---------------- */
 document.addEventListener('click',function(ev){
   var cp=ev.target.closest('[data-copy]');
   if(cp){ev.stopPropagation();var v=cp.dataset.copy||'';
-    copy(v, v.length>44?(v.split(/\s+/).filter(Boolean).length+' 条 CID 已复制'):'已复制');return;}
+    copy(v, v.length>44?(v.split(/\s+/).filter(Boolean).length+' 条 CID 已复制'):'已复制');
+    return;}
+  var cw=ev.target.closest('.cw');
+  if(cw){ gapStaff=cw.dataset.sf||''; paintGap(); return; }
   var tr=ev.target.closest('tr.main');
-  if(tr){opened[tr.dataset.i]=!opened[tr.dataset.i];paintTable();}
+  if(tr&&tr.closest('#tb')){opened[tr.dataset.i]=!opened[tr.dataset.i];paintTable();}
 });
 document.querySelectorAll('th.s').forEach(function(th){
   th.addEventListener('click',function(){
@@ -370,6 +465,31 @@ document.querySelectorAll('th.s').forEach(function(th){
     paintTable();
   });
 });
+/* tabs */
+function showTab(v){
+  TAB=v;
+  document.querySelectorAll('.tabs b').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
+  document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
+  if(v==='gap') paintGap();
+  if(v==='all') paintTable();
+  if(v==='today') paintA();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.getElementById('tabs').addEventListener('click',function(ev){
+  var b=ev.target.closest('b[data-v]'); if(!b) return;
+  showTab(b.dataset.v);
+});
+/* 体裁筛选按钮自带计数 */
+function paintTypeSeg(){
+  var box=document.getElementById('tf'); if(!box) return;
+  var cnt={'':DATA.length};
+  DATA.forEach(function(d){var t=d.type||'未分类';cnt[t]=(cnt[t]||0)+1;});
+  var opts=[['','全体裁']].concat([['仿真人','仿真人'],['动态漫','动态漫'],['未分类','未分类']]);
+  box.innerHTML=opts.map(function(o){
+    return '<b data-tf="'+o[0]+'"'+(tf===o[0]?' class="on"':'')+'>'+o[1]+
+      '<i>'+(cnt[o[0]]||0)+'</i></b>';
+  }).join('');
+}
 document.getElementById('tw').addEventListener('click',function(ev){
   var b=ev.target.closest('b[data-tw]'); if(!b) return;
   tw=Number(b.dataset.tw)||0;
@@ -379,12 +499,26 @@ document.getElementById('tw').addEventListener('click',function(ev){
 document.getElementById('tf').addEventListener('click',function(ev){
   var b=ev.target.closest('b[data-tf]'); if(!b) return;
   tf=b.dataset.tf||'';
-  this.querySelectorAll('b').forEach(function(x){x.classList.toggle('on',x===b);});
-  paintTable();
+  paintTypeSeg(); paintTable();
 });
-['q','onlyA','onlyU'].forEach(function(id){
+['onlyA','onlyU'].forEach(function(id){
   var e=document.getElementById(id);
-  e.addEventListener('input',paintTable); e.addEventListener('change',paintTable);
+  if(e){ e.addEventListener('input',paintTable); e.addEventListener('change',paintTable); }
+});
+var qe=document.getElementById('q');
+if(qe){
+  qe.addEventListener('input',function(){
+    paintTable();
+    if(TAB!=='all'&&String(qe.value).trim()) showTab('all');
+  });
+}
+document.addEventListener('keydown',function(ev){
+  if(ev.key==='/'&&document.activeElement!==qe){ ev.preventDefault(); if(qe) qe.focus(); }
+  else if(ev.key==='Escape'){ if(qe&&document.activeElement===qe){ qe.value=''; paintTable(); qe.blur(); } }
+  else if(ev.key==='1') showTab('today');
+  else if(ev.key==='2') showTab('gap');
+  else if(ev.key==='3') showTab('all');
+  else if((ev.key==='k'||ev.key==='K')&&(ev.metaKey||ev.ctrlKey)){ ev.preventDefault(); if(qe)qe.focus(); }
 });
 document.getElementById('allcopy').addEventListener('click',function(){
   var a=filtered(); var v=[]; a.forEach(function(d){v=v.concat(allCids(d));});
@@ -403,19 +537,8 @@ document.getElementById('exp').addEventListener('click',function(){
   document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},2000);
   toast('已导出 CSV');
 });
-/* 后期缺口：后期筛选 + 只看一个都没做 + 导出 */
+/* 缺口区 */
 (function(){
-  var sf=document.getElementById('sf');
-  if(sf){
-    var opts=[['','三位都看']].concat(GAP_STAFF.map(function(s){return [s,s];}));
-    sf.innerHTML=opts.map(function(o,i){return '<b data-sf="'+o[0]+'"'+(i===0?' class="on"':'')+'>'+esc(o[1])+'</b>';}).join('');
-    sf.addEventListener('click',function(ev){
-      var b=ev.target.closest('b[data-sf]'); if(!b) return;
-      gapStaff=b.dataset.sf||'';
-      sf.querySelectorAll('b').forEach(function(x){x.classList.toggle('on',x===b);});
-      paintGap();
-    });
-  }
   showDmUp();
   var ds=document.getElementById('dmSync');
   if(ds) ds.addEventListener('click',function(){ ds.textContent='同步中…'; pullDQ(ds); });
@@ -435,14 +558,15 @@ document.getElementById('exp').addEventListener('click',function(){
       if(!(d.n>0)) return;
       if(gapWin==='up7' && !(d.days!=null && d.days>=0 && d.days<=7)) return;
       if(gapWin==='new7' && !(d.newN>0)) return;
-      var did=d.ds||[];
-      var miss=GAP_STAFF.filter(function(s){return did.indexOf(s)<0;});
-      if(!miss.length) return;
-      if(gapStaff && did.indexOf(gapStaff)>=0) return;
-      if(document.getElementById('onlyNone').checked && did.length) return;
+      var c=classify(d);
+      if(c.kind==='full') return;
+      if(gapStaff && c.did.indexOf(gapStaff)>=0) return;
+      var on2=document.getElementById('onlyNone');
+      if(on2 && on2.checked && c.mine.length) return;
+      var miss=GAP_STAFF.filter(function(s){return c.did.indexOf(s)<0;});
       rows.push([d.name,d.online,(d.days==null?'':d.days),tierTag(d),d.n]
-        .concat(GAP_STAFF.map(function(s){return did.indexOf(s)>=0?'已做':'缺';}))
-        .concat([did.length?('缺 '+miss.join('、')):'全员未做']));
+        .concat(GAP_STAFF.map(function(s){return c.did.indexOf(s)>=0?'已做':'缺';}))
+        .concat([c.mine.length?('缺 '+miss.join('、')):(c.kind==='other'?'别人做过':'无人做过')]));
     });
     var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
     var a=document.createElement('a');
@@ -452,5 +576,8 @@ document.getElementById('exp').addEventListener('click',function(){
     toast('已导出缺口 CSV');
   });
 })();
+
+paintTypeSeg();
 refresh();
+showTab('today');
 setTimeout(function(){ pullDQ(null); },120);

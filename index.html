@@ -3,202 +3,349 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>素材剧目看板</title>
+<title>素材剧目指挥台</title>
 <style>
 *{box-sizing:border-box}
 :root{
-  --bg:#080b13;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.055);
-  --tx:#e8edf8;--tx2:#9aa7c0;--tx3:#66738f;
-  --cy:#22d3ee;--pu:#8b5cf6;--gr:#34d399;--am:#fbbf24;--rd:#fb7185;--bl:#60a5fa;
+  --bg:#05070d;
+  --panel:rgba(255,255,255,.038);
+  --panel2:rgba(255,255,255,.02);
+  --line:rgba(255,255,255,.10);
+  --line2:rgba(255,255,255,.055);
+  --tx:#eaeffb;--tx2:#9aa8c4;--tx3:#5f6c88;
+  --cy:#22d3ee;--pu:#a78bfa;--gr:#34d399;--am:#fbbf24;--rd:#fb7185;--bl:#60a5fa;--lm:#a3e635;
 }
-body{margin:0;background:var(--bg);color:var(--tx);
+html,body{margin:0}
+body{
+  background:var(--bg);color:var(--tx);min-height:100vh;
   font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
-  background-image:radial-gradient(760px 380px at 6% -10%,rgba(99,102,241,.22),transparent 60%),
-    radial-gradient(680px 340px at 98% -6%,rgba(34,211,238,.13),transparent 58%);
-  background-attachment:fixed;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1320px;margin:0 auto;padding:18px 16px 64px}
+  -webkit-font-smoothing:antialiased;
+}
+/* 背景光晕 */
+.aur{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.aur i{position:absolute;display:block;border-radius:50%;filter:blur(70px);opacity:.5}
+.aur i:nth-child(1){width:520px;height:380px;left:-90px;top:-120px;background:rgba(99,102,241,.42)}
+.aur i:nth-child(2){width:460px;height:340px;right:-80px;top:-90px;background:rgba(34,211,238,.22)}
+.aur i:nth-child(3){width:620px;height:300px;left:32%;top:44%;background:rgba(167,139,250,.13)}
+.wrap{position:relative;z-index:1;max-width:1440px;margin:0 auto;padding:0 16px 72px}
 
-/* 顶部 */
-.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:12px}
-.ttl{font-size:19px;font-weight:700;letter-spacing:.3px;display:flex;align-items:center;gap:9px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--cy);flex:none;
-  box-shadow:0 0 0 0 rgba(34,211,238,.6);animation:pl 2.2s infinite}
-@keyframes pl{0%{box-shadow:0 0 0 0 rgba(34,211,238,.55)}70%{box-shadow:0 0 0 10px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
-.meta{font-size:12px;color:var(--tx3);font-variant-numeric:tabular-nums}
-.meta b{color:var(--tx2);font-weight:600}
+/* ============ 顶栏 ============ */
+.hud{position:sticky;top:0;z-index:40;margin:0 -16px 14px;padding:10px 16px 0;
+  background:linear-gradient(180deg,rgba(5,7,13,.96),rgba(5,7,13,.82) 70%,rgba(5,7,13,.55));
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line2)}
+.hud::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(34,211,238,.55),rgba(167,139,250,.5),transparent)}
+.hr1{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700;letter-spacing:.2px}
+.brand .dot{width:9px;height:9px;border-radius:50%;background:var(--cy);
+  box-shadow:0 0 12px 2px rgba(34,211,238,.6);animation:pl 2.4s infinite}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(34,211,238,.55)}70%{box-shadow:0 0 0 11px rgba(34,211,238,0)}100%{box-shadow:0 0 0 0 rgba(34,211,238,0)}}
+.brand span{background:linear-gradient(92deg,#fff,#a5f3fc 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;
+  font-size:11.5px;color:var(--tx2);background:rgba(255,255,255,.05);border:1px solid var(--line2);
+  font-variant-numeric:tabular-nums}
+.pill b{color:#e6f7ff;font-weight:600}
+.hr1 .sp{flex:1 1 auto}
+.search{position:relative;flex:0 1 300px;min-width:180px}
+.search input{width:100%;height:34px;border-radius:10px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--tx);padding:0 32px 0 30px;font-size:13px;outline:none}
+.search input::placeholder{color:#5c6980}
+.search input:focus{border-color:rgba(34,211,238,.6);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
+.search .ic{position:absolute;left:9px;top:8px;font-size:13px;color:#5c6980}
+.search kbd{position:absolute;right:8px;top:7px;font:11px/18px ui-monospace,Menlo,monospace;
+  color:#66738f;border:1px solid var(--line2);border-radius:5px;padding:0 5px;background:rgba(255,255,255,.04)}
+.btn{height:32px;padding:0 12px;border-radius:9px;border:1px solid var(--line);
+  background:rgba(255,255,255,.05);color:var(--tx);font-size:12.5px;cursor:pointer;white-space:nowrap;
+  transition:border-color .16s,color .16s,background .16s,transform .16s}
+.btn:hover{border-color:rgba(34,211,238,.5);color:#fff;transform:translateY(-1px)}
+.btn.pri{background:linear-gradient(180deg,rgba(34,211,238,.3),rgba(99,102,241,.26));
+  border-color:rgba(34,211,238,.45);color:#eaf9ff;box-shadow:0 4px 16px -6px rgba(34,211,238,.7)}
+.btn.ghost{background:transparent}
+.btn:active{transform:translateY(0) scale(.985)}
 
-/* 工具条：搜索置顶，滚动时吸附 */
-.tools{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:9px;flex-wrap:wrap;
-  padding:10px 12px;margin-bottom:14px;border-radius:13px;
-  background:rgba(12,16,26,.92);border:1px solid var(--line);backdrop-filter:blur(10px)}
-.tools input[type=text]{flex:1 1 240px;min-width:180px;height:34px;border-radius:9px;
-  border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--tx);
-  padding:0 11px;font-size:13px;outline:none}
-.tools input[type=text]:focus{border-color:rgba(34,211,238,.55);box-shadow:0 0 0 3px rgba(34,211,238,.1)}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;background:rgba(255,255,255,.03)}
-.seg b{padding:0 10px;height:34px;line-height:34px;font-size:12.5px;font-weight:500;color:var(--tx2);cursor:pointer;user-select:none}
-.seg b+b{border-left:1px solid var(--line2)}
-.seg b.on{background:linear-gradient(180deg,rgba(34,211,238,.22),rgba(139,92,246,.18));color:#fff;font-weight:600}
-.sw{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--tx2);cursor:pointer;user-select:none;height:34px}
-.sw input{accent-color:#22d3ee;width:14px;height:14px}
-.btn{height:30px;padding:0 11px;border-radius:8px;border:1px solid var(--line);
-  background:rgba(255,255,255,.05);color:var(--tx);font-size:12.5px;cursor:pointer;white-space:nowrap}
-.btn:hover{border-color:rgba(34,211,238,.5);color:#fff}
-.btn.pri{background:linear-gradient(180deg,rgba(34,211,238,.28),rgba(59,130,246,.22));border-color:rgba(34,211,238,.4);color:#eaf9ff}
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;padding:10px 0 12px}
+.kpi{position:relative;overflow:hidden;border:1px solid var(--line2);border-radius:12px;padding:8px 11px 9px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.014))}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--c,var(--cy));opacity:.9}
+.kpi .k{font-size:11px;color:var(--tx3);letter-spacing:.3px}
+.kpi .v{font-size:23px;font-weight:700;line-height:1.24;font-variant-numeric:tabular-nums;
+  color:#f6f9ff;display:flex;align-items:baseline;gap:4px}
+.kpi .v small{font-size:11px;font-weight:500;color:var(--tx3)}
+.kpi .bar{height:3px;border-radius:3px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden}
+.kpi .bar i{display:block;height:100%;width:0;border-radius:3px;background:var(--c,var(--cy));
+  transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.kpi.hot{background:linear-gradient(180deg,rgba(251,113,133,.16),rgba(251,113,133,.03));border-color:rgba(251,113,133,.32)}
+.kpi.hot .v{color:#ffd9de}
 
-/* 区块 */
-.blk{margin-bottom:18px}
-.blk h2{display:flex;align-items:center;gap:8px;margin:0 0 9px;font-size:14.5px;font-weight:600;color:#f3f6fc}
-.blk h2::before{content:"";width:3px;height:14px;border-radius:2px;background:linear-gradient(180deg,#22d3ee,#8b5cf6)}
-.blk h2 em{font-style:normal;font-size:11.5px;font-weight:600;color:var(--tx2);
-  background:rgba(255,255,255,.07);border:1px solid var(--line2);border-radius:999px;padding:0 8px;line-height:18px}
-.blk .note{font-size:11.5px;color:var(--tx3);margin:-3px 0 10px 11px}
-.warn{border:1px dashed rgba(251,191,36,.35);background:rgba(251,191,36,.07);color:#fcd34d;
-  border-radius:10px;padding:9px 12px;font-size:12px;margin-bottom:10px}
+/* Tabs */
+.tabs{display:flex;gap:4px;margin:0 0 16px;padding:4px;border-radius:12px;
+  background:rgba(255,255,255,.04);border:1px solid var(--line2);width:max-content;max-width:100%;overflow:auto}
+.tabs b{position:relative;padding:0 14px;height:32px;line-height:32px;border-radius:9px;cursor:pointer;
+  font-size:13px;font-weight:500;color:var(--tx2);user-select:none;white-space:nowrap;transition:.16s}
+.tabs b:hover{color:#fff}
+.tabs b.on{color:#fff;font-weight:600;background:linear-gradient(180deg,rgba(34,211,238,.26),rgba(167,139,250,.2));
+  box-shadow:0 2px 14px -6px rgba(34,211,238,.9)}
+.tabs b em{font-style:normal;font-size:10.5px;margin-left:5px;padding:0 5px;border-radius:5px;
+  background:rgba(255,255,255,.12);color:#dbe4f7}
+.view{display:none;animation:fin .26s ease both}
+.view.on{display:block}
+@keyframes fin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* 区块标题 */
+.blk{margin:0 0 20px}
+.h2{display:flex;align-items:center;gap:9px;margin:0 0 4px;font-size:14.5px;font-weight:600;color:#f4f7fd}
+.h2::before{content:"";width:3px;height:15px;border-radius:2px;background:linear-gradient(180deg,#22d3ee,#a78bfa)}
+.h2 em{font-style:normal;font-size:11px;font-weight:600;color:#c7d2e8;background:rgba(255,255,255,.08);
+  border:1px solid var(--line2);border-radius:999px;padding:0 8px;line-height:18px;font-variant-numeric:tabular-nums}
+.note{font-size:11.5px;color:var(--tx3);margin:0 0 10px 12px;line-height:1.65}
+.note a{color:#7dd3fc}
 
 /* 卡片 */
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:10px}
-.cd{border:1px solid var(--line);border-radius:12px;padding:11px 12px;
-  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.018));
-  transition:border-color .18s,transform .18s}
-.cd:hover{border-color:rgba(34,211,238,.4);transform:translateY(-1px)}
-.cd .n{font-size:13.5px;font-weight:600;color:#f4f7fd;line-height:1.4;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.cd .r{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:7px;font-size:11.5px;color:var(--tx3)}
-.cd .r b{color:var(--tx2);font-weight:600;font-variant-numeric:tabular-nums}
-.cd .acts{display:flex;gap:6px;margin-top:9px}
-.tag{font-size:10.5px;font-weight:600;padding:0 6px;line-height:17px;border-radius:5px;border:1px solid transparent}
-.tag.ai{background:rgba(52,211,153,.14);color:#6ee7b7;border-color:rgba(52,211,153,.26)}
-.tag.man{background:rgba(139,92,246,.16);color:#c4b5fd;border-color:rgba(139,92,246,.3)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:10px}
+.cd{position:relative;overflow:hidden;border:1px solid var(--line2);border-radius:13px;padding:11px 12px 10px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  transition:border-color .18s,transform .18s,box-shadow .18s}
+.cd:hover{border-color:rgba(34,211,238,.42);transform:translateY(-2px);
+  box-shadow:0 12px 28px -18px rgba(34,211,238,.9)}
+.cd .cdt{font-size:13.5px;font-weight:600;line-height:1.42;color:#f5f8ff;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding-right:44px}
+.cd .rank{position:absolute;right:10px;top:9px;font:700 15px/1 ui-monospace,Menlo,monospace;
+  color:rgba(255,255,255,.16);font-variant-numeric:tabular-nums}
+.cd .tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.cd .info{margin-top:7px;font-size:11.5px;color:var(--tx3);display:flex;gap:8px;flex-wrap:wrap}
+.cd .info b{color:#dbe4f7;font-weight:600;font-variant-numeric:tabular-nums}
+.cd .acts{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+
+.tag{font-size:10.5px;font-weight:600;padding:0 6px;line-height:18px;border-radius:5px;
+  border:1px solid transparent;white-space:nowrap}
+.tag.ai{background:rgba(52,211,153,.15);color:#6ee7b7;border-color:rgba(52,211,153,.28)}
+.tag.man{background:rgba(167,139,250,.18);color:#cbb8ff;border-color:rgba(167,139,250,.34)}
 .tag.unk{background:rgba(148,163,184,.14);color:#cbd5e1;border-color:rgba(148,163,184,.24)}
-.tag.new{background:rgba(251,191,36,.15);color:#fcd34d;border-color:rgba(251,191,36,.28)}
-.tag.undo{background:rgba(251,113,133,.14);color:#fda4af;border-color:rgba(251,113,133,.28)}
-.tag.tier{background:rgba(34,211,238,.14);color:#7dd3fc;border-color:rgba(34,211,238,.28);font-variant-numeric:tabular-nums}
-.empty{color:var(--tx3);font-size:12.5px;padding:14px;border:1px dashed var(--line);
-  border-radius:11px;text-align:center}
+.tag.new{background:rgba(251,191,36,.16);color:#fcd34d;border-color:rgba(251,191,36,.3)}
+.tag.undo{background:rgba(251,113,133,.15);color:#fda4af;border-color:rgba(251,113,133,.3)}
+.tag.do{background:rgba(96,165,250,.16);color:#93c5fd;border-color:rgba(96,165,250,.32)}
+.tag.tier{background:rgba(34,211,238,.15);color:#7dd3fc;border-color:rgba(34,211,238,.3);
+  font-variant-numeric:tabular-nums}
+.tag.bid{background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.28)}
+.tag.sim{background:rgba(251,191,36,.15);color:#fcd34d;border-color:rgba(251,191,36,.3)}
+.empty{color:var(--tx3);font-size:12.5px;padding:16px;border:1px dashed var(--line);
+  border-radius:12px;text-align:center;background:rgba(255,255,255,.015)}
+
+/* 人员卡 */
+.crew{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:9px;margin:0 0 12px}
+.cw{cursor:pointer;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.012));transition:.18s}
+.cw:hover{border-color:rgba(34,211,238,.4);transform:translateY(-1px)}
+.cw.on{border-color:rgba(34,211,238,.6);background:linear-gradient(180deg,rgba(34,211,238,.16),rgba(34,211,238,.04))}
+.cw .n{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;font-weight:600}
+.cw .n i{font-style:normal;font-size:11px;color:var(--tx3);font-weight:500}
+.cw .pg{height:5px;border-radius:5px;background:rgba(255,255,255,.08);margin:8px 0 5px;overflow:hidden}
+.cw .pg i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#34d399,#22d3ee);
+  width:0;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.cw.warn .pg i{background:linear-gradient(90deg,#fbbf24,#fb7185)}
+.cw .s{font-size:11.5px;color:var(--tx3);display:flex;gap:8px}
+.cw .s b{color:#ffd9de;font-weight:600}
+
+/* 工具条 */
+.tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 10px;margin:0 0 11px;
+  border-radius:12px;background:rgba(255,255,255,.032);border:1px solid var(--line2)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;
+  background:rgba(255,255,255,.03)}
+.seg b{padding:0 10px;height:30px;line-height:30px;font-size:12.5px;font-weight:500;color:var(--tx2);
+  cursor:pointer;user-select:none;transition:.15s;white-space:nowrap}
+.seg b+b{border-left:1px solid var(--line2)}
+.seg b:hover{color:#fff}
+.seg b.on{background:linear-gradient(180deg,rgba(34,211,238,.24),rgba(167,139,250,.18));color:#fff;font-weight:600}
+.seg b i{font-style:normal;font-size:10.5px;color:#8ea0bd;margin-left:4px;font-variant-numeric:tabular-nums}
+.seg b.on i{color:#d9faff}
+.sw{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--tx2);
+  cursor:pointer;user-select:none;height:30px}
+.sw input{accent-color:#22d3ee;width:14px;height:14px}
+
+/* 汇总 chips */
+.sum{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.chip{font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid var(--line2);
+  background:rgba(255,255,255,.045);color:var(--tx2);font-variant-numeric:tabular-nums;transition:.16s}
+.chip b{color:#fff;font-weight:700;margin-left:3px}
+.chip.hot{border-color:rgba(251,113,133,.42);background:rgba(251,113,133,.13);color:#fecdd3}
+.chip.ok{border-color:rgba(52,211,153,.34);background:rgba(52,211,153,.1);color:#a7f3d0}
+.chip.warn{border-color:rgba(251,191,36,.34);background:rgba(251,191,36,.1);color:#fde68a}
 
 /* 表格 */
-.tbwrap{border:1px solid var(--line);border-radius:13px;overflow:auto;background:rgba(255,255,255,.02)}
-table{width:100%;border-collapse:collapse;font-size:12.5px}
-th,td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line2);white-space:nowrap}
-th{font-size:11.5px;color:var(--tx3);font-weight:600;background:rgba(255,255,255,.035);
-  cursor:pointer;user-select:none;position:relative}
+.tbwrap{border:1px solid var(--line);border-radius:13px;overflow:auto;background:rgba(255,255,255,.022);
+  max-height:none}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+th,td{padding:8px 10px;text-align:left;white-space:nowrap}
+thead th{position:sticky;top:0;z-index:5;font-size:11.5px;color:var(--tx3);font-weight:600;
+  background:rgba(13,17,27,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+th.s{cursor:pointer;user-select:none}
 th.s:hover{color:var(--cy)}
 th .ar{font-size:10px;color:#4b5670;margin-left:3px}
 th.r,td.r{text-align:right}
-td.name{white-space:normal;min-width:200px;max-width:340px;color:#eef2fb;font-weight:500}
-tr.main{cursor:pointer}
-tr.main:hover{background:rgba(255,255,255,.035)}
-tr.main td{border-bottom:1px solid var(--line2)}
+tbody tr.main{border-bottom:1px solid var(--line2)}
+td{border-bottom:1px solid var(--line2)}
+tr.main{cursor:pointer;transition:background .14s}
+tr.main:hover{background:rgba(34,211,238,.055)}
+tr.main:hover td:first-child{box-shadow:inset 2px 0 0 rgba(34,211,238,.8)}
+td.name{white-space:normal;min-width:210px;max-width:360px;color:#eef3fb;font-weight:500;line-height:1.45}
 .num{font-variant-numeric:tabular-nums}
 .z{color:#3d4761}
 .ton{color:#7dd3fc;font-weight:600}
-.det td{background:rgba(0,0,0,.24);border-bottom:1px solid var(--line)}
-.dbox{padding:4px 2px 8px}
-.dmeta{display:flex;gap:16px;flex-wrap:wrap;font-size:11.5px;color:var(--tx3);margin-bottom:9px}
-.dmeta b{color:var(--tx2);font-weight:600}
-.drow{display:flex;gap:10px;align-items:flex-start;padding:5px 0;border-top:1px solid var(--line2)}
-.drow .k{flex:none;width:74px;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
+.ctr{text-align:center}
+.ok{color:#6ee7b7;font-weight:700}
+.miss{color:#fda4af;font-weight:700}
+.miss.soft{color:#fbbf24}
+/* 档位迷你条 */
+.mini{display:inline-block;vertical-align:middle;width:46px;height:4px;border-radius:4px;
+  background:rgba(255,255,255,.08);margin-left:7px;overflow:hidden}
+.mini i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,#22d3ee,#a78bfa)}
+.mini.k1 i{background:linear-gradient(90deg,#fbbf24,#fb7185)}
+/* 展开详情 */
+tr.det td{background:rgba(0,0,0,.34);border-bottom:1px solid var(--line)}
+.dbox{padding:8px 2px 10px}
+.dmeta{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--tx3);margin-bottom:9px}
+.dmeta b{color:#dbe4f7;font-weight:600}
+.drow{display:flex;gap:10px;align-items:flex-start;padding:6px 0;border-top:1px solid var(--line2)}
+.drow .k{flex:none;width:70px;font-size:11.5px;font-weight:600;font-variant-numeric:tabular-nums}
 .cs{display:flex;flex-wrap:wrap;gap:5px}
 code{font:11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#c7d2e8;
-  background:rgba(255,255,255,.055);border:1px solid var(--line2);border-radius:5px;
-  padding:1px 6px;cursor:pointer}
-code:hover{border-color:rgba(34,211,238,.55);color:#e6f9ff}
-.dacts{display:flex;gap:7px;flex-wrap:wrap;margin-top:9px}
-.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(12px);
-  background:rgba(18,24,38,.96);border:1px solid rgba(34,211,238,.4);color:#e6f9ff;
-  padding:9px 16px;border-radius:10px;font-size:12.5px;opacity:0;pointer-events:none;
-  transition:opacity .2s,transform .2s;z-index:99}
+  background:rgba(255,255,255,.06);border:1px solid var(--line2);border-radius:5px;padding:1px 6px;
+  cursor:pointer;transition:.14s}
+code:hover{border-color:rgba(34,211,238,.6);color:#e6f9ff;background:rgba(34,211,238,.12)}
+.dacts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
+  background:rgba(14,20,32,.97);border:1px solid rgba(34,211,238,.45);color:#e6f9ff;
+  padding:10px 18px;border-radius:11px;font-size:12.5px;opacity:0;pointer-events:none;
+  transition:.2s;z-index:99;box-shadow:0 14px 40px -18px rgba(34,211,238,.9)}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-/* 后期缺口 */
-.sum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
-.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);
-  background:rgba(255,255,255,.045);color:var(--tx2);font-variant-numeric:tabular-nums}
-.chip b{color:#fff;font-weight:700}
-.chip.hot{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.12);color:#fecdd3}
-.ok{color:#6ee7b7;font-weight:600}
-.miss{color:#fda4af;font-weight:600}
-.miss.soft{color:#fbbf24}
-.tbwrap table th.ctr,.tbwrap table td.ctr{text-align:center}
+
+@media (max-width:900px){
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .kpi:nth-child(5){display:none}
+}
 @media (max-width:720px){
-  .wrap{padding:12px 10px 50px}
-  .cards{grid-template-columns:1fr}
+  .wrap{padding:0 10px 56px}
+  .hud{margin:0 -10px 12px;padding:8px 10px 0}
+  .hr1{gap:8px}
+  .search{flex:1 1 100%;order:3}
+  .grid{grid-template-columns:1fr}
   td.name{min-width:150px}
-  .tools{padding:8px}
+  .crew{grid-template-columns:1fr 1fr}
 }
 </style></head><body>
+<div class="aur"><i></i><i></i><i></i></div>
 <div class="wrap">
-  <div class="top">
-    <div class="ttl"><span class="dot"></span>素材剧目看板</div>
-    <div class="meta">快照 <b id="stamp">—</b> · 共 <b id="mTot">0</b> 部 / <b id="mCid">0</b> 条 CID</div>
-  </div>
 
-  <div class="tools">
-    <input type="text" id="q" placeholder="搜剧名 / bid / 作品 id">
-    <div class="seg" id="tw">
-      <b data-tw="0" class="on">全部</b><b data-tw="3">近3天</b><b data-tw="7">近7天</b>
-    </div>
-    <div class="seg" id="tf">
-      <b data-tf="" class="on">全体裁</b><b data-tf="仿真人">仿真人</b><b data-tf="动态漫">动态漫</b><b data-tf="未分类">未分类</b>
-    </div>
-    <label class="sw"><input type="checkbox" id="onlyA"> 只看近3天</label>
-    <label class="sw"><input type="checkbox" id="onlyU"> 只看没做过</label>
-    <button class="btn" id="exp">导出 CSV</button>
-    <button class="btn pri" id="allcopy">复制全部 CID</button>
-  </div>
-
-  <div class="blk">
-    <h2>近 3 天上架 · 已经有 CID 在跑 <em id="cA">0</em> 部</h2>
-    <div class="note">上架 3 天内、脚本已经圈到素材的剧，按素材量和档位排序 —— 这些是今天就能跟的</div>
-    <div class="cards" id="listA"></div>
-  </div>
-
-  <div class="blk">
-    <h2>在跑 × 后期缺口 <em id="cC">0</em> 部</h2>
-    <div class="note">做过没做过取自「组内日常工作表」，只认栾家林 / 胡忠燕 / 刘明宇 <span id="dmUp"></span>；只认这三位，「别人做过 / 表里没填后期 / 上线早于表起始 / 查无此剧」分成四类标出来，别跟"没做"混一起</div>
-    <div class="tools" style="position:static">
-      <div class="seg" id="sf"></div>
-      <div class="seg" id="gw">
-        <b data-gw="" class="on">全部在跑</b><b data-gw="up7">近7天上架</b><b data-gw="new7">近7天有新增</b>
+  <div class="hud">
+    <div class="hr1">
+      <div class="brand"><span class="dot"></span><span>素材剧目指挥台</span></div>
+      <div class="pill">快照 <b id="stamp">—</b></div>
+      <div class="pill" id="mPill">共 <b id="mTot">0</b> 部 · <b id="mCid">0</b> 条 CID</div>
+      <div class="sp"></div>
+      <div class="search"><span class="ic">⌕</span>
+        <input type="text" id="q" placeholder="搜剧名 / bid / 作品 id"><kbd>/</kbd>
       </div>
-      <label class="sw"><input type="checkbox" id="onlyNone"> 只看三位都没做</label>
-      <button class="btn" id="dmSync" title="从线上拉最新映射（每天早 9 点自动更新），当场重算">立即同步</button>
-      <button class="btn" id="expGap">导出缺口 CSV</button>
+      <button class="btn" id="dmSync" title="从线上拉最新映射（每天早 9 点自动更新），当场重算">同步映射</button>
     </div>
-    <div class="sum" id="sumC"></div>
-    <div class="tbwrap"><table>
-      <thead><tr id="thC"></tr></thead>
-      <tbody id="tbC"></tbody>
-    </table></div>
-    <div id="ctempty"></div>
+    <div class="kpis">
+      <div class="kpi" style="--c:#22d3ee"><div class="k">在跑剧</div>
+        <div class="v"><span id="kRun">0</span><small>部</small></div><div class="bar"><i id="kRunB"></i></div></div>
+      <div class="kpi" style="--c:#a78bfa"><div class="k">素材 CID</div>
+        <div class="v"><span id="kCid">0</span><small>条</small></div><div class="bar"><i id="kCidB"></i></div></div>
+      <div class="kpi" style="--c:#fbbf24"><div class="k">近 3 天新上</div>
+        <div class="v"><span id="kNew">0</span><small>部</small></div><div class="bar"><i id="kNewB"></i></div></div>
+      <div class="kpi hot" style="--c:#fb7185"><div class="k">三位都没做</div>
+        <div class="v"><span id="kNone">0</span><small>部</small></div><div class="bar"><i id="kNoneB"></i></div></div>
+      <div class="kpi" style="--c:#34d399"><div class="k">≥1000 档</div>
+        <div class="v"><span id="kTier">0</span><small>部</small></div><div class="bar"><i id="kTierB"></i></div></div>
+    </div>
   </div>
 
-  <div class="blk">
-    <h2>全量明细 <em id="cnt">0</em></h2>
-    <div class="tbwrap">
-      <table>
-        <thead><tr>
-          <th class="s" data-k="name">剧名<span class="ar">↕</span></th>
-          <th class="s" data-k="online">上架<span class="ar">↕</span></th>
-          <th class="s r" data-k="days">天数<span class="ar">↕</span></th>
-          <th class="s" data-k="type">体裁<span class="ar">↕</span></th>
-          <th class="s r" data-k="n">素材<span class="ar">↕</span></th>
-          <th class="s r" data-k="score">档位<span class="ar">↕</span></th>
-          <th class="s r" data-k="t1000">≥1000<span class="ar">↕</span></th>
-          <th class="s r" data-k="t500">≥500<span class="ar">↕</span></th>
-          <th class="s r" data-k="t300">≥300<span class="ar">↕</span></th>
-          <th class="s r" data-k="t100">≥100<span class="ar">↕</span></th>
-          <th class="s r" data-k="t50">≥50<span class="ar">↕</span></th>
-          <th class="s r" data-k="t10">仅≥10<span class="ar">↕</span></th>
-        </tr></thead>
-        <tbody id="tb"></tbody>
-      </table>
-    </div>
-    <div id="tempty"></div>
+  <div class="tabs" id="tabs">
+    <b data-v="today" class="on">今日<em id="tA">0</em></b>
+    <b data-v="gap">后期缺口<em id="tC">0</em></b>
+    <b data-v="all">全量明细<em id="tT">0</em></b>
   </div>
+
+  <!-- 今日 -->
+  <section class="view on" id="v-today">
+    <div class="blk">
+      <div class="h2">近 3 天上架 · 已有 CID 在跑 <em id="cA">0</em></div>
+      <div class="note">上架 3 天内、脚本已经圈到素材的剧，按档位和素材量排序 —— 这些是今天就能跟的</div>
+      <div class="grid" id="listA"></div>
+    </div>
+    <div class="blk">
+      <div class="h2">三位都没做 · 优先补 <em id="cP">0</em></div>
+      <div class="note">只看栾家林 / 胡忠燕 / 刘明宇三位都没碰过、且组内表里查得到记录的在跑剧（「别人做过 / 表里没填后期 / 上线早于表起始」不算）</div>
+      <div class="grid" id="listP"></div>
+    </div>
+  </section>
+
+  <!-- 缺口 -->
+  <section class="view" id="v-gap">
+    <div class="blk">
+      <div class="h2">在跑 × 后期缺口 <em id="cC">0</em></div>
+      <div class="note">做过没做过取自「组内日常工作表」，只认栾家林 / 胡忠燕 / 刘明宇 <span id="dmUp"></span>；四类解释性状态单独标出，别跟“没做”混一起</div>
+      <div class="crew" id="crew"></div>
+      <div class="tools">
+        <div class="seg" id="gw">
+          <b data-gw="" class="on">全部在跑</b><b data-gw="up7">近7天上架</b><b data-gw="new7">近7天有新增</b>
+        </div>
+        <label class="sw"><input type="checkbox" id="onlyNone"> 只看三位都没做</label>
+        <span style="flex:1 1 auto"></span>
+        <button class="btn" id="expGap">导出缺口 CSV</button>
+      </div>
+      <div class="sum" id="sumC"></div>
+      <div class="tbwrap"><table>
+        <thead><tr id="thC"></tr></thead>
+        <tbody id="tbC"></tbody>
+      </table></div>
+      <div id="ctempty"></div>
+    </div>
+  </section>
+
+  <!-- 明细 -->
+  <section class="view" id="v-all">
+    <div class="blk">
+      <div class="h2">全量明细 <em id="cnt">0</em></div>
+      <div class="tools">
+        <div class="seg" id="tw"><b data-tw="0" class="on">全部</b><b data-tw="3">近3天</b><b data-tw="7">近7天</b></div>
+        <div class="seg" id="tf"></div>
+        <label class="sw"><input type="checkbox" id="onlyA"> 只看近3天</label>
+        <label class="sw"><input type="checkbox" id="onlyU"> 只看没做过</label>
+        <span style="flex:1 1 auto"></span>
+        <button class="btn" id="exp">导出 CSV</button>
+        <button class="btn pri" id="allcopy">复制全部 CID</button>
+      </div>
+      <div class="tbwrap">
+        <table>
+          <thead><tr>
+            <th class="s" data-k="name">剧名<span class="ar">↕</span></th>
+            <th class="s" data-k="online">上架<span class="ar">↕</span></th>
+            <th class="s r" data-k="days">天数<span class="ar">↕</span></th>
+            <th class="s" data-k="type">体裁<span class="ar">↕</span></th>
+            <th class="s r" data-k="n">素材<span class="ar">↕</span></th>
+            <th class="s r" data-k="score">档位<span class="ar">↕</span></th>
+            <th class="s r" data-k="t1000">≥1000<span class="ar">↕</span></th>
+            <th class="s r" data-k="t500">≥500<span class="ar">↕</span></th>
+            <th class="s r" data-k="t300">≥300<span class="ar">↕</span></th>
+            <th class="s r" data-k="t100">≥100<span class="ar">↕</span></th>
+            <th class="s r" data-k="t50">≥50<span class="ar">↕</span></th>
+            <th class="s r" data-k="t10">仅≥10<span class="ar">↕</span></th>
+          </tr></thead>
+          <tbody id="tb"></tbody>
+        </table>
+      </div>
+      <div id="tempty"></div>
+    </div>
+  </section>
+
 </div>
 <div class="toast" id="toast"></div>
-<div id="bootErr" style="display:none;margin:10px 0;padding:10px 12px;border-radius:10px;
+<div id="bootErr" style="display:none;margin:12px 16px;padding:10px 12px;border-radius:10px;
   border:1px solid rgba(251,113,133,.4);background:rgba(251,113,133,.1);color:#fda4af;font-size:12.5px"></div>
 <script>
 /* 静态壳：只负责取数，渲染全在 board.js。
@@ -219,7 +366,7 @@ code:hover{border-color:rgba(34,211,238,.55);color:#e6f9ff}
     window.__DM = meta.dm || {};
     window.__DMQ = meta.dmq || {};
     window.__SNAP_STAMP = p.stamp || '';
-    document.title = '素材剧目看板 ' + (p.stamp || '');
+    document.title = '素材剧目指挥台 ' + (p.stamp || '');
     var st = document.getElementById('stamp'); if (st) st.textContent = p.stamp || '—';
     var tot = document.getElementById('mTot'); if (tot) tot.textContent = (p.data || []).length;
     if (!window.__DATA.length) { fail('这一轮快照是空的（0 部剧），先回脚本拉一轮再发布'); return; }
@@ -239,4 +386,3 @@ code:hover{border-color:rgba(34,211,238,.55);color:#e6f9ff}
 })();
 </script>
 </body></html>
-
