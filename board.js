@@ -477,6 +477,7 @@ function paintSpend(){
     document.getElementById('spTier').innerHTML='';
     document.getElementById('spTb').innerHTML='';
     emptyEl.innerHTML='<div class="empty">还没有消耗数据：到油猴面板「检测」页点一下「采集三人消耗→看板」，半分钟后再刷新这里</div>';
+    var tbx=document.getElementById('spTier'); if(tbx){ tbx.innerHTML=''; tbx.style.display='none'; }
     return;
   }
   emptyEl.innerHTML='';
@@ -523,6 +524,7 @@ function paintSpend(){
 
   /* 档位筛选 */
   var box=document.getElementById('spTier');
+  box.style.display='';
   box.innerHTML='<b data-st="0"'+(spTier?'':' class="on"')+'>全部档位</b>'+
     tiers.slice().reverse().map(function(t){
       return '<b data-st="'+t+'"'+(spTier===t?' class="on"':'')+'>≥'+t+'</b>';
