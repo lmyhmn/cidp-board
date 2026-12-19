@@ -32,6 +32,27 @@ function copy(v,tip){
   toast(tip||('已复制 '+v.split(/\s+/).filter(Boolean).length+' 条 CID'));
 }
 function allCids(d){var o=[];[1000,500,300,100,50,10].forEach(function(k){o=o.concat(d.cids[k]||[]);});return o;}
+/* 一切 id 都做成「点一下就复制」——bid、作品 id、CID 统一走这条 */
+function cpCode(v,cls){var s=String(v==null?'':v).trim(); if(!s) return '';
+  return '<code class="cp'+(cls?(' '+cls):'')+'" title="点击复制" data-copy="'+esc(s)+'">'+esc(s)+'</code>';}
+function workIds(d){
+  var a=[];
+  if(Array.isArray(d.wolist)) a=a.concat(d.wolist.map(String).filter(Boolean));
+  if(d.aweme && a.indexOf(String(d.aweme))<0) a.unshift(String(d.aweme));
+  for(var i=0;i<a.length;i++) for(var j=i+1;j<a.length;j++) if(a[i]===a[j]){a.splice(j,1);j--;}
+  return a;
+}
+/* 一条剧的 bid / 作品 id 行（明细详情、消耗详情共用） */
+function idRow(d,showCopyAll){
+  var ws=workIds(d), h='<div class="idrow"><span class="k">bid</span>'+
+    (d.bid?cpCode(d.bid):'<span class="z">未取到</span>')+
+    '<span class="k" style="margin-left:14px">作品 id</span>'+
+    (ws.length?ws.slice(0,4).map(function(w){return cpCode(w);}).join(''):'<span class="z">未取到</span>')+
+    (ws.length>4?'<span class="z">+'+(ws.length-4)+'</span>':'')+
+    ((showCopyAll&&ws.length>1)?('<button class="btn ghost" data-copy="'+esc(ws.join(' '))+'">复制全部作品 id</button>'):'')+
+    '</div>';
+  return h;
+}
 function topTier(d){if(d.t1000)return 1000;if(d.t500)return 500;if(d.t300)return 300;if(d.t100)return 100;if(d.t50)return 50;if(d.t10)return 10;return 0;}
 function tierTag(d){var t=topTier(d);return t?('≥'+t):'未验到';}
 function typeCls(t){return t==='仿真人'?'ai':(t==='动态漫'?'man':'unk');}
@@ -561,8 +582,8 @@ function detail(d){
     return '<button class="btn" data-copy="'+cs.join(' ')+'">复制 ≥'+k+'（'+cs.length+'）</button>';
   }).join('');
   return '<tr class="det"><td></td><td colspan="12"><div class="dbox">'+
-    '<div class="dmeta"><span>bid <b>'+(d.bid?esc(d.bid):'未取到')+'</b></span>'+
-    '<span>作品 id <b>'+(d.aweme?esc(d.aweme):'未取到')+'</b></span>'+
+    idRow(d,true)+
+    '<div class="dmeta">'+
     '<span>上线 <b>'+(d.online||'未知')+'</b></span>'+
     '<span>体裁 <b>'+(d.type||'未分类')+'</b>'+(d.tsrc==='表'?' <span class="tag man">按组内表</span>':'')+'</span>'+
     '<span>共 <b>'+d.n+'</b> 条</span>'+
@@ -630,6 +651,16 @@ function spName(row){
     }
   }
   return bid?('待补剧名（…'+bid.slice(-6)+'）'):'（无剧集归属）';
+}
+/* 消耗行只有 bid：回明细里把这部儿的作品 id 找回来 */
+function worksOfBid(bid){
+  bid=String(bid||'').replace(/[^\d]/g,'');
+  if(!bid) return [];
+  for(var i=0;i<DATA.length;i++){
+    var d=DATA[i];
+    if(String(d.bid||'')===bid || (Array.isArray(d.wolist)&&d.wolist.indexOf(bid)>=0)) return workIds(d);
+  }
+  return [];
 }
 /* 这一行对应的剧上了几天：先按 bid 认剧，再按剧名认 */
 function spDays(bid,name){
@@ -714,7 +745,7 @@ function paintSpend(){
     (p.rows||[]).forEach(function(r){
       if(spTier && !(r.t>=spTier)) return;
       var k=String(r.bid||r.cid||'');
-      if(!g[k]) g[k]={name:spName(r),bid:String(r.bid||''),cids:[],max:0,dist:{},days:spDays(r.bid,r.name)};
+      if(!g[k]) g[k]={name:spName(r),bid:String(r.bid||''),cids:[],max:0,dist:{},days:spDays(r.bid,r.name),wolist:worksOfBid(r.bid)};
       g[k].cids.push(String(r.cid||''));
       if((r.t||0)>g[k].max) g[k].max=r.t||0;
       var tt=r.t||0; g[k].dist[tt]=(g[k].dist[tt]||0)+1;
@@ -742,9 +773,10 @@ function paintSpend(){
     var det='';
     if(spOpen[key]){
       det='<tr class="det"><td></td><td colspan="5"><div class="dbox">'+
+        idRow({bid:g.bid,wolist:g.wolist,aweme:g.aweme},false)+
         '<div class="cs">'+g.cids.map(function(c){return '<code data-copy="'+c+'">'+c+'</code>';}).join('')+'</div>'+
         '<div class="dacts"><button class="btn pri" data-copy="'+g.cids.join(' ')+'">复制这些 CID（'+g.cids.length+'）</button>'+
-        '<button class="btn" data-copy="'+g.bid+'">复制 bid</button></div></div></td></tr>';
+        (g.bid?'<button class="btn" data-copy="'+g.bid+'">复制 bid</button>':'')+'</div></div></td></tr>';
     }
     return '<tr class="main" data-spk="'+key+'"><td class="name">'+esc(g.name)+
       (g.bid?'':' <span class="tag unk">无 bid</span>')+'</td>'+
