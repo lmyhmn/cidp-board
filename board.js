@@ -91,7 +91,7 @@ function paintGap(){
   head.innerHTML=h;
 
   // 汇总按全量在跑剧算，不受筛选影响
-  var tot=0, noneN=0, partN=0, fullN=0, cnt={};
+  var tot=0, noneN=0, partN=0, fullN=0, otherN=0, nfN=0, noRecN=0, cnt={};
   staff.forEach(function(s){ cnt[s]=0; });
   DATA.forEach(function(d){
     if(!(d.n>0)) return;
@@ -99,15 +99,25 @@ function paintGap(){
     if(gapWin==='new7' && !(d.newN>0)) return;
     tot++;
     var did=d.ds||[];
-    if(!did.length) noneN++;
+    var mine=did.filter(function(s){return staff.indexOf(s)>=0;});
+    var others=did.filter(function(s){return staff.indexOf(s)<0;});
+    if(!mine.length){
+      noneN++;
+      if(others.length) otherN++;          // 三位没做，但别人做过
+      else if(d.dnf) nfN++;                // 表里登记了，没写后期
+      else if(!did.length && d.dsf!=='nofill') noRecN++;   // 表里查无此剧
+    }
     else if(staff.every(function(s){return did0(did,s);})) fullN++;
     else partN++;
     staff.forEach(function(s){ if(did.indexOf(s)<0) cnt[s]++; });
   });
   sum.innerHTML='<span class="chip">在跑<b>'+tot+'</b>部</span>'+
-    '<span class="chip'+(noneN?' hot':'')+'">一个都没做<b>'+noneN+'</b>部</span>'+
-    '<span class="chip">有人做过<b>'+partN+'</b>部</span>'+
     '<span class="chip">三位都做过<b>'+fullN+'</b>部</span>'+
+    '<span class="chip">三位里有人做过<b>'+partN+'</b>部</span>'+
+    '<span class="chip'+(noneN?' hot':'')+'">三位都没做<b>'+noneN+'</b>部</span>'+
+    '<span class="chip">其中别人做过<b>'+otherN+'</b>部</span>'+
+    '<span class="chip">表里没填后期<b>'+nfN+'</b>部</span>'+
+    '<span class="chip">表里查无此剧<b>'+noRecN+'</b>部</span>'+
     staff.map(function(s){return '<span class="chip">'+esc(s)+'缺<b>'+cnt[s]+'</b>部</span>';}).join('');
 
   var a=[];
@@ -119,7 +129,7 @@ function paintGap(){
     var miss=staff.filter(function(s){return did.indexOf(s)<0;});
     if(!miss.length) return;
     if(gapStaff && did.indexOf(gapStaff)>=0) return;
-    if(document.getElementById('onlyNone').checked && did.length) return;
+    if(document.getElementById('onlyNone').checked && did.filter(function(s){return staff.indexOf(s)>=0;}).length) return;
     a.push({d:d,did:did,miss:miss});
   });
   a.sort(function(x,y){ return x.did.length-y.did.length || y.d.score-x.d.score || y.d.n-x.d.n; });
@@ -127,10 +137,17 @@ function paintGap(){
 
   box.innerHTML=a.map(function(r){
     var d=r.d;
+    var did=r.did;
+    var mine=did.filter(function(s){return staff.indexOf(s)>=0;});
+    var others=did.filter(function(s){return staff.indexOf(s)<0;});
     var cells=staff.map(function(s){
-      return did0(r.did,s)?'<td class="ctr"><span class="ok">✓</span></td>':'<td class="ctr"><span class="miss">缺</span></td>';
+      return did0(did,s)?'<td class="ctr"><span class="ok">✓</span></td>':'<td class="ctr"><span class="miss">缺</span></td>';
     }).join('');
-    var gapTxt=r.did.length?('<span class="miss soft">缺 '+esc(r.miss.join('、'))+'</span>'):'<span class="tag undo">全员未做</span>';
+    var gapTxt;
+    if(mine.length) gapTxt='<span class="miss soft">缺 '+esc(r.miss.join('、'))+'</span>';
+    else if(others.length) gapTxt='<span class="tag" style="background:rgba(148,163,184,.16);color:#cbd5e1;border-color:rgba(148,163,184,.3)">已有人做：'+esc(others.join('、'))+'</span>';
+    else if(d.dnf||d.dsf==='nofill') gapTxt='<span class="tag" style="background:rgba(251,191,36,.14);color:#fcd34d;border-color:rgba(251,191,36,.3)" title="组内表里有这部剧，但那一行没写后期">表里有·没填后期</span>';
+    else gapTxt='<span class="tag undo">表里查无此剧</span>';
     return '<tr class="main"><td class="name">'+esc(d.name||'（未命名）')+
       (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+
       (d.dsf==='similar'||d.dsf==='contain'
@@ -142,7 +159,7 @@ function paintGap(){
       '<td>'+gapTxt+'</td></tr>';
   }).join('');
   document.getElementById('ctempty').innerHTML=a.length?'':'<div class="empty" style="margin-top:10px">'+
-    (document.getElementById('onlyNone').checked?'没有“一个都没做”的剧':'当前筛选下没有缺口')+'</div>';
+    (document.getElementById('onlyNone').checked?'当前筛选下没有“三位都没做”的剧':'当前筛选下没有缺口')+'</div>';
 }
 function did0(arr,s){ for(var i=0;i<arr.length;i++){ if(arr[i]===s) return true; } return false; }
 
@@ -161,7 +178,7 @@ function dic(a,b){
   return 2*n/(A.length+B.length);
 }
 function buildIdx(q){
-  var idx={byName:{},list:[],byBid:(q&&q.b)||{}};
+  var idx={byName:{},list:[],byBid:(q&&q.b)||{},nf:{}};
   var d=(q&&q.d)||{};
   Object.keys(d).forEach(function(n){
     var k=nrm(n); if(!k) return;
@@ -170,10 +187,11 @@ function buildIdx(q){
     else idx.byName[k]={did:did.slice(),name:n};
     idx.list.push([n,k]);
   });
+  (q&&q.nf||[]).forEach(function(n){ var k=nrm(n); if(k) idx.nf[k]=n; });
   return idx;
 }
 function matchOne(idx,name,bid){
-  var out={did:[],how:'none',score:0,hit:''};
+  var out={did:[],how:'none',score:0,hit:'',nf:false};
   var b=String(bid||'').replace(/\D/g,'');
   if(b&&idx.byBid[b]){
     var v=idx.byBid[b], s=String(v.staff||v||'');
@@ -181,6 +199,7 @@ function matchOne(idx,name,bid){
   }
   var k=nrm(name); if(!k) return out;
   if(idx.byName[k]){ out.did=idx.byName[k].did.slice(); out.how='exact'; out.hit=idx.byName[k].name; out.score=1; return out; }
+  if(idx.nf[k]){ out.how='nofill'; out.hit=idx.nf[k]; out.nf=true; return out; }
   var best=null,bs=0,bhow='';
   idx.list.forEach(function(it){
     var n2=it[0],k2=it[1];
@@ -197,6 +216,8 @@ function matchOne(idx,name,bid){
   if(best&&bs>=0.72){
     var rec=idx.byName[nrm(best)];
     out.did=rec?rec.did.slice():[]; out.how=bhow; out.score=Math.round(bs*100)/100; out.hit=best;
+  }else if(idx.nf[k]){
+    out.how='nofill'; out.hit=idx.nf[k]; out.nf=true;
   }
   return out;
 }
@@ -213,7 +234,7 @@ function applyDQ(q,src){
   DATA.forEach(function(d){
     var bid=(d.bid||'')||((d.bids&&d.bids[0])||'');
     var so=matchOne(idx,d.name,bid);
-    d.ds=so.did; d.dsf=so.how; d.dss=so.score; d.dmn=so.hit;
+    d.ds=so.did; d.dsf=so.how; d.dss=so.score; d.dmn=so.hit; d.dnf=!!so.nf;
   });
   if(q.updated) DM.updated=q.updated;
   if(q.from) DM.from=q.from;
