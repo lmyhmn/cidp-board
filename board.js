@@ -254,8 +254,10 @@ function applyDQ(q,src){
     var bid=(d.bid||'')||((d.bids&&d.bids[0])||'');
     var so=matchOne(idx,d.name,bid);
     d.ds=so.did; d.dsf=so.how; d.dss=so.score; d.dmn=so.hit; d.dnf=!!so.nf;
-    /* 体裁以组内表为准：漫表里的剧=动态漫，普通表=仿真人；表里没有才用采集来的 */
-    var gk=nrm(d.name), gt=(bid&&idx.bg&&idx.bg[String(bid).replace(/\D/g,'')])||idx.g[gk];
+    /* 体裁以组内表为准：漫表里的剧=动态漫，普通表=仿真人；表里没有才用采集来的。
+       先按剧名（整部剧在漫画表/真人表里的多数归属），再退到 bid，最后退到相似命中的那条 */
+    var gk=nrm(d.name), gt=idx.g[gk];
+    if(!gt&&bid) gt=idx.bg&&idx.bg[String(bid).replace(/\D/g,'')];
     if(!gt&&so.hit){ gt=idx.g[nrm(so.hit)]; }
     if(gt){ if(d.type!==gt){ d.tRaw=d.type||''; } d.type=gt; d.tsrc='表'; }
   });
