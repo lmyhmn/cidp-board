@@ -3,7 +3,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>素材剧目看板 2026-12-20 02:23:53</title>
+<title>素材剧目看板</title>
 <style>
 *{box-sizing:border-box}
 :root{
@@ -110,6 +110,16 @@ code:hover{border-color:rgba(34,211,238,.55);color:#e6f9ff}
   padding:9px 16px;border-radius:10px;font-size:12.5px;opacity:0;pointer-events:none;
   transition:opacity .2s,transform .2s;z-index:99}
 .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+/* 后期缺口 */
+.sum{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);
+  background:rgba(255,255,255,.045);color:var(--tx2);font-variant-numeric:tabular-nums}
+.chip b{color:#fff;font-weight:700}
+.chip.hot{border-color:rgba(251,113,133,.4);background:rgba(251,113,133,.12);color:#fecdd3}
+.ok{color:#6ee7b7;font-weight:600}
+.miss{color:#fda4af;font-weight:600}
+.miss.soft{color:#fbbf24}
+.tbwrap table th.ctr,.tbwrap table td.ctr{text-align:center}
 @media (max-width:720px){
   .wrap{padding:12px 10px 50px}
   .cards{grid-template-columns:1fr}
@@ -120,7 +130,7 @@ code:hover{border-color:rgba(34,211,238,.55);color:#e6f9ff}
 <div class="wrap">
   <div class="top">
     <div class="ttl"><span class="dot"></span>素材剧目看板</div>
-    <div class="meta">快照 <b>2026-12-20 02:23:53</b> · 共 <b>46</b> 部 / <b id="mCid">0</b> 条 CID · 市场库 <b>60</b> 条 · 已做名单 <b>0</b> 条</div>
+    <div class="meta">快照 <b id="stamp">—</b> · 共 <b id="mTot">0</b> 部 / <b id="mCid">0</b> 条 CID</div>
   </div>
 
   <div class="tools">
@@ -144,10 +154,23 @@ code:hover{border-color:rgba(34,211,238,.55);color:#e6f9ff}
   </div>
 
   <div class="blk">
-    <h2>近 7 天上架 · 我们还没做 <em id="cB">0</em> 部</h2>
-    <div class="note">来自「市场剧目清单」，扣掉我们做过的剧；没导入清单时这里只统计我们自己圈到的</div>
-    <div id="warnB"></div>
-    <div class="cards" id="listB"></div>
+    <h2>在跑 × 后期缺口 <em id="cC">0</em> 部</h2>
+    <div class="note">做过没做过取自「组内日常工作表」，只认栾家林 / 胡忠燕 / 刘明宇 <span id="dmUp"></span>；「一个都没做」= 这三位都没做过</div>
+    <div class="tools" style="position:static">
+      <div class="seg" id="sf"></div>
+      <div class="seg" id="gw">
+        <b data-gw="" class="on">全部在跑</b><b data-gw="up7">近7天上架</b><b data-gw="new7">近7天有新增</b>
+      </div>
+      <label class="sw"><input type="checkbox" id="onlyNone"> 只看一个都没做</label>
+      <button class="btn" id="dmSync" title="从线上拉最新映射（每天早 9 点自动更新），当场重算">立即同步</button>
+      <button class="btn" id="expGap">导出缺口 CSV</button>
+    </div>
+    <div class="sum" id="sumC"></div>
+    <div class="tbwrap"><table>
+      <thead><tr id="thC"></tr></thead>
+      <tbody id="tbC"></tbody>
+    </table></div>
+    <div id="ctempty"></div>
   </div>
 
   <div class="blk">
@@ -175,207 +198,44 @@ code:hover{border-color:rgba(34,211,238,.55);color:#e6f9ff}
   </div>
 </div>
 <div class="toast" id="toast"></div>
+<div id="bootErr" style="display:none;margin:10px 0;padding:10px 12px;border-radius:10px;
+  border:1px solid rgba(251,113,133,.4);background:rgba(251,113,133,.1);color:#fda4af;font-size:12.5px"></div>
 <script>
-var DATA = [{"name":"查寝那晚，302的锁开了","bid":"7719786166068710424","aweme":"7719843024896788521","online":"2026-12-18","days":2,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":31,"unv":0,"vt":[100,300,500,1000],"t1000":10,"t500":5,"t300":3,"t100":13,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["0d2dfcba7f6928016e0161f23fdbf73c","21b768460d9696e9b129da14c3eb341a","3f433f5d04be5eb84b9d244d50b201f0","662a8ae7b04c513898dd89d5ae1cd08f","6968785211549dedfc27e52822fa7f45","8ae2aee074903fc01289c144e5a48f18","b56fdb1e42019d13b435f88a1735f0d1","ba713bbfe214d6ccd8b7751ea03fb433","c828de0152da6bed5e1a4802896ea783","cfa830dbf276a4422a7f562b67e99f3a","d8999b20fdad09933f8d3f6979c4f8bc","e8f7298794f451ee20a0bfe1bdb60974","f09a21f6ce65d30a26f0f2250f7a4973"],"300":["175dd72463647b0e1ebabd78d80d7f97","25e7e19b637e7d3c741ae5835705f0f9","cff4474483cd22df2cf79ca5cb0aa509"],"500":["5feb5bfb85f7368cc7c580e6a2be8750","67507d49256b11bba2924a1f5a877360","a472b55cc943523e95b1f9b1f01fee0d","bb2af6b91dd0d2afce3dc906bfc357bf","c69edb7cea914d4570079ca57b29c99b"],"1000":["180b86591a7327ac1c6d5c2b3df469a0","208e1f0e525f396fbb599d7cc778bf32","2fab90e4b44cd2a719de087a3fdd3b6a","36aae6cc35894ec1db53eb6bafa0e4f4","85ac5d526424c40c5ab843e96fb40a3f","942df353508fe432b62f9e64e0aa630f","dedda9e6346659483e977a248bac3d71","e504313f51f923effced3fcf289f93fa","f290746d4b0b00c895a31e843620293e","fa9f5517de06099bebd0db1bde1128fc"]},"score":65.6},{"name":"熊追不舍","bid":"7712687426807794713","aweme":"7714605393720117291","online":"2026-12-17","days":3,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":4,"unv":0,"vt":[100,300,500,1000],"t1000":1,"t500":0,"t300":1,"t100":2,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["309f2ca07f9da7df1987dff6c8599e8e","fc4de043f6cfd2bfa09abfaca564fce6"],"300":["26746bd2c7112a4851bbd0b7c2895f2d"],"500":[],"1000":["bd99d8443caa169b1282ba972967bec8"]},"score":6.4},{"name":"风启云途","bid":"7716478242923744280","aweme":"7716769928564443187","online":"2026-12-11","days":9,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":2,"unv":0,"vt":[100,300,500,1000],"t1000":1,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["a875170f6586fe732f41e3d9bc95ceab"],"300":[],"500":[],"1000":["b0fa8b5dd371d298cf970f0a8b6cadb1"]},"score":5.2},{"name":"万界配送：从一碗螺蛳粉开始","bid":"7693119584408177726","aweme":"","online":"2026-10-09","days":72,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":1,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":["4d19447b1347bb1ec284b2ef53286204"]},"score":5},{"name":"大海翻身","bid":"7711273776121383961","aweme":"","online":"2026-11-26","days":24,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":1,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":["653f0658a1442d295713d86e37440362"]},"score":5},{"name":"冰封末日：我和金毛囤万物","bid":"7713640288886983704","aweme":"7713839087001536554","online":"2026-12-03","days":17,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":1,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":["8f8b1236f86164707832e366343400e8"]},"score":5},{"name":"乱世荒年，我靠签到囤粮","bid":"7712367590370184254","aweme":"7715400332406982699","online":"2026-12-05","days":15,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":1,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":["d02c2f936993449df2bb7a8f79a4747f"]},"score":5},{"name":"救人被索赔86万，首富却找我报恩","bid":"7698775537459989528","aweme":"","online":"2026-10-30","days":51,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":2,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":2,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":["37116e29e21b9ec4de995383208772fc","e40893b763c7e28f5ca2288957d62739"],"1000":[]},"score":4},{"name":"前女友归来，我的苦日子到头了","bid":"7707601232436661310","aweme":"7709747136613713956","online":"2026-11-20","days":30,"done":false,"type":"仿真人","fresh":0,"newN":2,"n":6,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":1,"t300":1,"t100":4,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["07d71a8aae4acedf90266c65c136c2af","21daee5b48945ba343e6949932f76421","ab11751a8f9a8b20437069854183f69e","ec0eaa92c4c9bd5567d5e475b9911e62"],"300":["f2901615c63aabf6deec8b9a18910f5b"],"500":["98aa92dd62b5f1017ade7365398d17d5"],"1000":[]},"score":3.8},{"name":"半亩义田一纸旧契","bid":"7716473032079854617","aweme":"7717309906018699302","online":"2026-12-11","days":9,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":4,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":1,"t300":1,"t100":2,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["072639e0b234e1f80a2c429109086482","905f673c9cffdebd6b6d826a942796b2"],"300":["3072f7acf1564c62422c4c0d5b8daeb1"],"500":["748cd1c86b22f3ae0d315be91fb9bc2a"],"1000":[]},"score":3.4},{"name":"半亩义田一纸旧契","bid":"7717309906018699302","aweme":"","online":"2026-12-11","days":9,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":6,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":1,"t300":0,"t100":5,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["3247b5eaa2ade2dadeb8e2ae75beba59","86d881a3f018bd0825e464a7d840f113","8b8fc4fa795fcc884e844cbce04c77e0","c7a011bc1bb57c0648ea171038a6dfe7","ea73e74d565c6ef76f204474bd2657d7"],"300":[],"500":["032b757a833104aa9d75ff01c86b2047"],"1000":[]},"score":3},{"name":"溪边的双生玉佩","bid":"7705685440719768600","aweme":"","online":"2026-11-13","days":37,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":2,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":1,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["f4c3e91db0040983505d59c9c0fb7e74"],"300":[],"500":["238afc8b6738795506af969f646ce941"],"1000":[]},"score":2.2},{"name":"重生雪灾前，砖房换菜窖","bid":"7693745783505423422","aweme":"","online":"2026-10-11","days":70,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":1,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":["474aadf59f5fdad357f87dc8ffce12f4"],"1000":[]},"score":2},{"name":"替嫁良缘：外卖老公不简单","bid":"7713634902452751385","aweme":"7714638238476044339","online":"2026-12-14","days":6,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":1,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":["8f90346dae8e90ec64612a0844d8e638"],"1000":[]},"score":2},{"name":"公路求生，我的资源可以无限增幅","bid":"7707173671856507928","aweme":"","online":"2026-11-16","days":34,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":1,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":["c7e5be5451ebd99e925a8afefe74cfab"],"1000":[]},"score":2},{"name":"老板，这栋楼是我家的","bid":"7706393727115217945","aweme":"7709480246445082658","online":"2026-11-26","days":24,"done":false,"type":"动态漫","fresh":0,"newN":1,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":1,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":["6f5c94a83aa5d78ae9f2da18a07361e6"],"1000":[]},"score":2},{"name":"遇春枯木生：权臣的掌上明珠","bid":"7693186092358454296","aweme":"","online":"2026-10-06","days":75,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":1,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":["e567438cd2d4234012d7b36e63ada290"],"500":[],"1000":[]},"score":1},{"name":"夹层之间，柜子里的陌生人","bid":"7682331822167968830","aweme":"","online":"2026-09-08","days":103,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":1,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":["40c79003dabf982484f9ae6a63b46300"],"500":[],"1000":[]},"score":1},{"name":"春日芳菲暖余生","bid":"7713668338559241241","aweme":"7715076813994592290","online":"2026-12-03","days":17,"done":false,"type":"仿真人","fresh":1,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":1,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":["a3fdb136596c0f4ba0c1dec4091bb9a6"],"500":[],"1000":[]},"score":1},{"name":"晚棠知归，七年终见你","bid":"7684259912494353433","aweme":"","online":"2026-09-14","days":97,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":1,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":["6b99d2ce6025f2d538752bf397228a92"],"500":[],"1000":[]},"score":1},{"name":"师尊明明无敌为何怂如蝼蚁","bid":"7661620637298871321","aweme":"","online":"2026-07-17","days":156,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":1,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":["3b98e564426801d071ff70cb1b1b38b0"],"500":[],"1000":[]},"score":1},{"name":"铁轨猫鸣","bid":"7710169351491423256","aweme":"7710296548059383823","online":"2026-11-26","days":24,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":1,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":["a1c90b4e6be55396bb9e0623dfd93060"],"500":[],"1000":[]},"score":1},{"name":"我的渔船能救国","bid":"7695745051015515160","aweme":"","online":"2026-10-21","days":60,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":1,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":["a256c7fbc2cb9dae9b937b9f86abe18d"],"500":[],"1000":[]},"score":1},{"name":"猎户媳妇给你送来了","bid":"7715292700076936254","aweme":"","online":"2026-12-07","days":13,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":1,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":["aa5a8bf1e1bc981eb621c2dc673e4ffd"],"500":[],"1000":[]},"score":1},{"name":"七零满仓过寒冬，我在林场狂炫肉第二季","bid":"7719118249220131864","aweme":"","online":"2026-12-18","days":2,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":3,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":3,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["106aaab88d4e6fbc77ea52179a6e9c7f","27264886f2a7a267b9421c19e914dd2d","3b2cff4a85f04d76f66c01abf8312705"],"300":[],"500":[],"1000":[]},"score":0.6},{"name":"真千金她一杆封神","bid":"7711025251282324542","aweme":"7711209378744895528","online":"2026-11-25","days":25,"done":false,"type":"仿真人","fresh":0,"newN":1,"n":2,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":2,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["5eafd3b120efafb2981ebce07d3056a4","6d9f154064dc86e4d3f83f1de40ca702"],"300":[],"500":[],"1000":[]},"score":0.4},{"name":"七年错付，我不再等了","bid":"7716465397846772760","aweme":"7716969346219657266","online":"2026-12-14","days":6,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["1f3a17f5681f1222db24aa3080dd1b73"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"她身上的隐秘气息","bid":"7718440915987090457","aweme":"7718623758130366483","online":"2026-12-16","days":4,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["e7518e4d96751940b2f2a4df2397115f"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"东北虎宝闯豪门","bid":"7712022898759715902","aweme":"7712707895736928275","online":"2026-11-30","days":20,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["8c9de7bb66027b06a7edeffec6be6fa0"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"六年失约，余生知意","bid":"7697985454976535576","aweme":"","online":"2026-10-20","days":61,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["74752cd445fbd9fe09bb2d7e382dbbd3"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"闭关三千年，出门全是骗子","bid":"7710291386758614078","aweme":"","online":"2026-11-24","days":26,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["d99ef143affcca62ee30e33b0f4982c2"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"高智缅因：系统助力我的直播路","bid":"7714580311744465945","aweme":"7714944228941367339","online":"2026-12-06","days":14,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["02e89a2c69fe78385ba94b7c3d10a3e8"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"他只做创一代","bid":"7683432711033211928","aweme":"","online":"2026-09-21","days":90,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["1ab6e6c8ef2e13a703982520c4e62e40"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"杂家小子","bid":"7319420516685581363","aweme":"","online":"","days":null,"done":false,"type":"","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["28f358e23bead9ebe85daf7fc3952b9c"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"七零囤满空间：掀桌不干了第二季","bid":"7718421248857885720","aweme":"7718615876086859791","online":"2026-12-16","days":4,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["9264627d22a895945946c92f34734485"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"花自淤泥出","bid":"7717663686717869081","aweme":"7718457775369488434","online":"2026-12-14","days":6,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["3813d248c8a345de6cd3ccc4eb88af6c"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"皇上开门，福宝带物资来送温暖啦","bid":"7705696983347907609","aweme":"7706094684568815658","online":"2026-11-13","days":37,"done":false,"type":"仿真人","fresh":0,"newN":1,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["3f22ada4cdb6b23688f89b03024cbabb"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"全球食量暴降二十倍我靠干饭封神","bid":"7690059673684167704","aweme":"","online":"2026-10-07","days":74,"done":false,"type":"仿真人","fresh":0,"newN":1,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["634689c71291d0a97eb801ae79c04d8c"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"听懂婴语后我成座上宾","bid":"7693888041982626878","aweme":"","online":"2026-10-14","days":67,"done":false,"type":"仿真人","fresh":0,"newN":1,"n":1,"unv":0,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":1,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":["fdc0132c2f075dcffa4d155e6cc2ebc3"],"300":[],"500":[],"1000":[]},"score":0.2},{"name":"顾先生陪我摆摊","bid":"7678684382328015896","aweme":"","online":"2026-08-29","days":113,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":0,"unv":1,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":[]},"score":0},{"name":"远古求生录，我带族人奔小康","bid":"7671211668357008408","aweme":"","online":"2026-08-10","days":132,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":0,"unv":1,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":[]},"score":0},{"name":"凌晨三点，女儿拽我逃命","bid":"7664491904146361406","aweme":"","online":"2026-07-22","days":151,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":0,"unv":1,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":[]},"score":0},{"name":"钻研养殖新技术，携手乡邻稳拓销路","bid":"7714253882590758953","aweme":"","online":"2026-12-13","days":7,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":0,"unv":4,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":[]},"score":0},{"name":"杏花归处有春风","bid":"7660360507366312984","aweme":"","online":"2026-07-11","days":162,"done":false,"type":"仿真人","fresh":0,"newN":0,"n":0,"unv":1,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":[]},"score":0},{"name":"扫街三千年，我为爱徒踏碎凌霄","bid":"7654406115723054105","aweme":"","online":"2026-06-25","days":178,"done":false,"type":"动态漫","fresh":0,"newN":0,"n":0,"unv":1,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":[]},"score":0},{"name":"（无剧集归属·综述素材）","bid":"","aweme":"","online":"","days":null,"done":false,"type":"","fresh":0,"newN":2,"n":0,"unv":2,"vt":[100,300,500,1000],"t1000":0,"t500":0,"t300":0,"t100":0,"t50":0,"t10":0,"cids":{"10":[],"50":[],"100":[],"300":[],"500":[],"1000":[]},"score":0}];
-var MARKET = [{"name":"列车过站，旧局收场","online":"","days":null,"type":"","done":false},{"name":"温柔有界，这一次无情","online":"","days":null,"type":"","done":false},{"name":"梦醒阑珊处","online":"","days":null,"type":"","done":false},{"name":"七载随风辞约","online":"","days":null,"type":"","done":false},{"name":"自掏腰包，修整空地办车场","online":"","days":null,"type":"","done":false},{"name":"被他们遗忘，我转身去了剑桥","online":"","days":null,"type":"","done":false},{"name":"这个学生不简单","online":"","days":null,"type":"","done":false},{"name":"车轮碾过的婚约","online":"","days":null,"type":"","done":false},{"name":"包裹退回以后","online":"","days":null,"type":"","done":false},{"name":"高智缅因：系统助力我的直播路","online":"","days":null,"type":"","done":false},{"name":"未说出口的月光","online":"","days":null,"type":"","done":false},{"name":"满级少年，听妹妹心声整顿家风","online":"","days":null,"type":"","done":false},{"name":"御厨穿两界，夜市养雄兵","online":"","days":null,"type":"","done":false},{"name":"一元进化万物，一年成宇宙之主","online":"","days":null,"type":"","done":false},{"name":"前女友归来，我的苦日子到头了","online":"","days":null,"type":"","done":false},{"name":"小藏獒从流浪到成为雪原之王","online":"","days":null,"type":"","done":false},{"name":"爱会有天意","online":"","days":null,"type":"","done":false},{"name":"蹭饭的同事","online":"","days":null,"type":"","done":false},{"name":"天上掉下个福满满","online":"","days":null,"type":"","done":false},{"name":"十年藏锋，一朝天下","online":"","days":null,"type":"","done":false},{"name":"好命婆婆护贤媳","online":"","days":null,"type":"","done":false},{"name":"露台违建门一拆，全楼的东西没人捡了","online":"","days":null,"type":"","done":false},{"name":"大唐皇外甥","online":"","days":null,"type":"","done":false},{"name":"八零猎王，赶山捕兽遇旺妻","online":"","days":null,"type":"","done":false},{"name":"悬崖边的抉择","online":"","days":null,"type":"","done":false},{"name":"半生烟火寻常，我归位重拾本业","online":"","days":null,"type":"","done":false},{"name":"四年错寄百万，女儿竟住小黑屋","online":"","days":null,"type":"","done":false},{"name":"七零漂亮小媳妇不追了","online":"","days":null,"type":"","done":false},{"name":"一片墨心不相负","online":"","days":null,"type":"","done":false},{"name":"她的心动讯号","online":"","days":null,"type":"","done":false},{"name":"冒称贵客的人，终究露了马脚","online":"","days":null,"type":"","done":false},{"name":"变废为宝，我的能力是清洗万物","online":"","days":null,"type":"","done":false},{"name":"这位新媳妇，办法有点多","online":"","days":null,"type":"","done":false},{"name":"乱世荒年，我靠签到囤粮","online":"","days":null,"type":"","done":false},{"name":"一分一分，我把日子走亮了","online":"","days":null,"type":"","done":false},{"name":"假押题卷引风波，投机行为自食其果","online":"","days":null,"type":"","done":false},{"name":"七零小媳妇，婆家撑腰步步高","online":"","days":null,"type":"","done":false},{"name":"东北大姨嫁南洋","online":"","days":null,"type":"","done":false},{"name":"假意渐生情","online":"","days":null,"type":"","done":false},{"name":"陆小姐高调离职，全公司都慌了","online":"","days":null,"type":"","done":false},{"name":"许你向阳","online":"","days":null,"type":"","done":false},{"name":"傅家掌权人她不好惹","online":"","days":null,"type":"","done":false},{"name":"高速拉红通，堂哥挡路罚款","online":"","days":null,"type":"","done":false},{"name":"朝堂施巧计，他解江淮水患之困","online":"","days":null,"type":"","done":false},{"name":"满级厨灵沈知羹之一勺封神","online":"","days":null,"type":"","done":false},{"name":"团宠小貔貅","online":"","days":null,"type":"","done":false},{"name":"峰会上的隐世译官","online":"","days":null,"type":"","done":false},{"name":"咚咚联姻对象是老板","online":"","days":null,"type":"","done":false},{"name":"谁都不能欺我女儿","online":"","days":null,"type":"","done":false},{"name":"禾生杏花沟","online":"","days":null,"type":"","done":false},{"name":"深渊归来的傻丈夫","online":"","days":null,"type":"","done":false},{"name":"做兄弟，在心中","online":"","days":null,"type":"","done":false},{"name":"姐就叫昭帝","online":"","days":null,"type":"","done":false},{"name":"以二十年为期","online":"","days":null,"type":"","done":false},{"name":"我救了顾家，他们却丢了我儿子","online":"","days":null,"type":"","done":false},{"name":"天庭裁军我回地球养老","online":"","days":null,"type":"","done":false},{"name":"绝境遇他护我岁岁安","online":"","days":null,"type":"","done":false},{"name":"70下乡，搬空物资带飞全家","online":"","days":null,"type":"","done":false},{"name":"一身名望，回家仍是父亲","online":"","days":null,"type":"","done":false},{"name":"七十老奶有读心术","online":"","days":null,"type":"","done":false}];
-var DONE = [];
-var opened = {};
-var sortK = 'score', asc = false, tw = 0, tf = '';
-
-function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
-  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-function toast(t){var el=document.getElementById('toast');el.textContent=t;el.classList.add('on');
-  clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},1600);}
-function copy(v,tip){
-  var done=false;
-  try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v);done=true;} }catch(e){}
-  if(!done){var a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();
-    try{document.execCommand('copy');}catch(e){}a.remove();}
-  toast(tip||('已复制 '+v.split(/\s+/).filter(Boolean).length+' 条 CID'));
-}
-function allCids(d){var o=[];[1000,500,300,100,50,10].forEach(function(k){o=o.concat(d.cids[k]||[]);});return o;}
-function topTier(d){if(d.t1000)return 1000;if(d.t500)return 500;if(d.t300)return 300;if(d.t100)return 100;if(d.t50)return 50;if(d.t10)return 10;return 0;}
-function tierTag(d){var t=topTier(d);return t?('≥'+t):'未验到';}
-
-function pass(d){
-  if(tw && !(d.days!=null && d.days>=0 && d.days<=tw)) return false;
-  if(tf && (d.type||'未分类')!==tf) return false;
-  if(document.getElementById('onlyA').checked && !(d.days!=null&&d.days>=0&&d.days<=3)) return false;
-  if(document.getElementById('onlyU').checked && d.done) return false;
-  var q=String(document.getElementById('q').value||'').trim().toLowerCase();
-  if(q){
-    var hay=(d.name+' '+d.bid+' '+d.aweme).toLowerCase();
-    if(hay.indexOf(q)<0) return false;
+/* 静态壳：只负责取数，渲染全在 board.js。
+   数据来自同仓 data/latest.json；带 ?d=YYYYMMDD-HHMMSS 时读 data/p/<stamp>.json（历史快照）。 */
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var d = (qs.get('d') || '').replace(/[^0-9-]/g, '');
+  var cands = d ? ['data/p/' + d + '.json'] : ['data/latest.json'];
+  function fail(msg) {
+    var el = document.getElementById('bootErr');
+    if (!el) { alert(msg); return; }
+    el.style.display = 'block';
+    el.textContent = msg;
   }
-  return true;
-}
-function filtered(){
-  var a=DATA.filter(pass);
-  a.sort(function(x,y){
-    var u=x[sortK],v=y[sortK];
-    if(typeof u==='string'||typeof v==='string'){u=String(u||'');v=String(v||'');
-      return asc? (u>v?1:-1) : (u<v?1:-1);}
-    u=(u==null?-1:u); v=(v==null?-1:v);
-    return asc? u-v : v-u;
-  });
-  return a;
-}
-function typeCls(t){return t==='仿真人'?'ai':(t==='动态漫'?'man':'unk');}
-function cardHtml(d,opt){
-  var t=d.type||'未分类';
-  var tags='<span class="tag '+typeCls(t)+'">'+esc(t)+'</span>';
-  if(d.days!=null&&d.days>=0&&d.days<=3) tags+='<span class="tag new">新上架 '+d.days+'天</span>';
-  else if(d.days!=null&&d.days>=0) tags+='<span class="tag">'+d.days+'天前</span>';
-  if(opt&&opt.undo) tags+='<span class="tag undo">没做过</span>';
-  var line='';
-  if(opt&&opt.market){
-    line='<div class="r">'+tags+'<span>上架 <b>'+(d.online||'未知')+'</b></span>'+
-      (d.n?(' · 我们已有 <b>'+d.n+'</b> 条'):' · 我们<b>还没圈到</b>素材')+'</div>';
-  }else{
-    line='<div class="r">'+tags+'<span>素材 <b>'+d.n+'</b> 条</span>·<span class="tag tier">'+tierTag(d)+'</span>'+
-      (d.unv?('·<span style="color:#b45309">未验 '+d.unv+'</span>'):'')+'</div>';
+  function boot(p) {
+    var meta = p.meta || {};
+    window.__DATA = p.data || [];
+    window.__DM = meta.dm || {};
+    window.__DMQ = meta.dmq || {};
+    window.__SNAP_STAMP = p.stamp || '';
+    document.title = '素材剧目看板 ' + (p.stamp || '');
+    var st = document.getElementById('stamp'); if (st) st.textContent = p.stamp || '—';
+    var tot = document.getElementById('mTot'); if (tot) tot.textContent = (p.data || []).length;
+    if (!window.__DATA.length) { fail('这一轮快照是空的（0 部剧），先回脚本拉一轮再发布'); return; }
+    var s = document.createElement('script');
+    s.src = './board.js?v=' + String(p.stamp || '0').replace(/[^0-9]/g, '');
+    s.onerror = function () { fail('board.js 没加载到：检查仓库里 board.js 是否和 index.html 同目录'); };
+    document.body.appendChild(s);
   }
-  var acts='';
-  if(!opt||!opt.market){
-    acts='<div class="acts"><button class="btn" data-copy="'+allCids(d).join(' ')+'">复制 CID（'+d.n+'）</button>'+
-      (d.t1000?'<button class="btn" data-copy="'+(d.cids[1000]||[]).join(' ')+'">只复制 ≥1000</button>':'')+'</div>';
+  function load(i) {
+    if (i >= cands.length) { fail('取数失败：' + cands.join(' / ') + '（页面刚推上去时 Pages 还在构建，等 30 秒刷新）'); return; }
+    fetch(cands[i] + (cands[i].indexOf('?') < 0 ? '?t=' + Date.now() : ''), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+      .then(boot)
+      .catch(function () { load(i + 1); });
   }
-  return '<div class="cd"><div class="n">'+esc(d.name||'（未命名）')+'</div>'+line+acts+'</div>';
-}
-
-function paintA(){
-  var a=DATA.filter(function(d){return d.days!=null&&d.days>=0&&d.days<=3&&d.n>0;})
-    .sort(function(x,y){return y.score-x.score||y.n-x.n;});
-  document.getElementById('cA').textContent=a.length;
-  document.getElementById('listA').innerHTML=a.length?a.map(function(d){return cardHtml(d);}).join(''):
-    '<div class="empty">最近 3 天没有新上架又跑到素材的剧</div>';
-}
-function paintB(){
-  var ourNames={}; DATA.forEach(function(d){ourNames[String(d.name||'').trim()]=1;});
-  var out=[];
-  if(MARKET.length){
-    MARKET.forEach(function(m){
-      if(m.days==null||m.days<0||m.days>7) return;
-      if(m.done) return;
-      var n=String(m.name||'').trim(); if(!n) return;
-      var hit=DATA.filter(function(d){return String(d.name||'').trim()===n;})[0];
-      out.push({name:n,online:m.online||'',days:m.days,type:(hit&&hit.type)||m.type||'',n:hit?hit.n:0});
-    });
-  }else{
-    DATA.forEach(function(d){
-      if(d.days==null||d.days<0||d.days>7) return;
-      if(d.done) return;
-      out.push({name:d.name,online:d.online,days:d.days,type:d.type,n:d.n});
-    });
-  }
-  out.sort(function(x,y){return (y.n-x.n)||((x.days==null?99:x.days)-(y.days==null?99:y.days));});
-  document.getElementById('cB').textContent=out.length;
-  document.getElementById('warnB').innerHTML=MARKET.length?'':'<div class="warn">还没导入「市场剧目清单」（面板 → 看板页 → 粘贴飞书表内容），现在这块只统计我们自己圈到的近 7 天新剧，看不到“别人上了、我们没做”的缺口。</div>';
-  document.getElementById('listB').innerHTML=out.length?out.map(function(d){return cardHtml(d,{market:true,undo:true});}).join(''):
-    '<div class="empty">近 7 天没有待补的剧</div>';
-}
-function paintTable(){
-  var a=filtered();
-  var h='';
-  a.forEach(function(d,idx){
-    var t=d.type||'未分类';
-    h+='<tr class="main" data-i="'+idx+'"><td class="name">'+esc(d.name||'（未命名）')+
-      (d.done?' <span class="tag" style="background:rgba(96,165,250,.14);color:#93c5fd;border-color:rgba(96,165,250,.28)">做过</span>':'')+
-      (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+
-      '</td><td class="num">'+(d.online||'<span class="z">未知</span>')+'</td>'+
-      '<td class="r num">'+(d.days==null?'<span class="z">-</span>':d.days)+'</td>'+
-      '<td><span class="tag '+typeCls(t)+'">'+esc(t)+'</span></td>'+
-      '<td class="r num ton">'+d.n+'</td>'+
-      '<td class="r num">'+tierTag(d)+'</td>'+
-      '<td class="r num'+(d.t1000?' ton':'')+'">'+d.t1000+'</td>'+
-      '<td class="r num">'+d.t500+'</td>'+
-      '<td class="r num">'+d.t300+'</td>'+
-      '<td class="r num">'+d.t100+'</td>'+
-      '<td class="r num">'+((d.cids[50]||[]).length?d.t50:'<span class="z">-</span>')+'</td>'+
-      '<td class="r num">'+((d.cids[10]||[]).length?d.t10:'<span class="z">-</span>')+'</td></tr>';
-    if(opened[idx]) h+=detail(d);
-  });
-  document.getElementById('tb').innerHTML=h;
-  document.getElementById('cnt').textContent='共 '+a.length+' / '+DATA.length+' 部';
-  document.getElementById('tempty').innerHTML=a.length?'':'<div class="empty" style="margin-top:10px">当前筛选条件下没有剧</div>';
-}
-function detail(d){
-  var rows='';
-  [1000,500,300,100,50,10].forEach(function(k){
-    if(!(d.cids[k]||[]).length&&k!==100&&k!==300&&k!==500&&k!==1000) return;
-    var cs=d.cids[k]||[];
-    rows+='<div class="drow"><div class="k" style="color:#7dd3fc">≥'+k+'</div><div class="cs">'+
-      (cs.length?cs.map(function(c){return '<code data-copy="'+c+'">'+c+'</code>';}).join(''):
-        '<span style="color:#3f4a63;font-size:11px">0 条</span>')+'</div></div>';
-  });
-  if(d.unv) rows+='<div class="drow"><div class="k" style="color:#b45309">未验到</div><div class="cs">'+
-    '<span style="color:#b45309;font-size:11px">'+d.unv+' 条本轮没验到档位，下一轮重验</span></div></div>';
-  var btns=[1000,500,300,100,50,10].filter(function(k){return (d.cids[k]||[]).length;}).map(function(k){
-    var cs=d.cids[k]||[];
-    return '<button class="btn" data-copy="'+cs.join(' ')+'">复制 ≥'+k+'（'+cs.length+'）</button>';
-  }).join('');
-  return '<tr class="det"><td></td><td colspan="11"><div class="dbox">'+
-    '<div class="dmeta"><span>bid <b>'+(d.bid?esc(d.bid):'未取到')+'</b></span>'+
-    '<span>作品 id <b>'+(d.aweme?esc(d.aweme):'未取到')+'</b></span>'+
-    '<span>上线 <b>'+(d.online||'未知')+'</b></span>'+
-    '<span>体裁 <b>'+(d.type||'未分类')+'</b></span>'+
-    '<span>共 <b>'+d.n+'</b> 条</span>'+
-    '<span>'+(d.done?'<b style="color:#93c5fd">我们做过</b>':'<b style="color:#fda4af">没做过</b>')+'</span></div>'+
-    rows+'<div class="dacts"><button class="btn pri" data-copy="'+allCids(d).join(' ')+'">复制全部（'+d.n+'）</button>'+btns+'</div>'+
-    '</div></td></tr>';
-}
-function refresh(){ paintA(); paintB(); paintTable(); }
-
-document.getElementById('mCid').textContent=DATA.reduce(function(a,d){return a+d.n;},0);
-
-document.addEventListener('click',function(ev){
-  var cp=ev.target.closest('[data-copy]');
-  if(cp){ev.stopPropagation();var v=cp.dataset.copy||'';
-    copy(v, v.length>44?(v.split(/\s+/).filter(Boolean).length+' 条 CID 已复制'):'已复制');return;}
-  var tr=ev.target.closest('tr.main');
-  if(tr){opened[tr.dataset.i]=!opened[tr.dataset.i];paintTable();}
-});
-document.querySelectorAll('th.s').forEach(function(th){
-  th.addEventListener('click',function(){
-    var k=th.dataset.k;
-    if(sortK===k) asc=!asc; else {sortK=k;asc=(k==='name');}
-    document.querySelectorAll('th.s .ar').forEach(function(x){x.textContent='↕';});
-    var ar=th.querySelector('.ar'); if(ar) ar.textContent=asc?'↑':'↓';
-    paintTable();
-  });
-});
-document.getElementById('tw').addEventListener('click',function(ev){
-  var b=ev.target.closest('b[data-tw]'); if(!b) return;
-  tw=Number(b.dataset.tw)||0;
-  this.querySelectorAll('b').forEach(function(x){x.classList.toggle('on',x===b);});
-  paintTable();
-});
-document.getElementById('tf').addEventListener('click',function(ev){
-  var b=ev.target.closest('b[data-tf]'); if(!b) return;
-  tf=b.dataset.tf||'';
-  this.querySelectorAll('b').forEach(function(x){x.classList.toggle('on',x===b);});
-  paintTable();
-});
-['q','onlyA','onlyU'].forEach(function(id){
-  var e=document.getElementById(id);
-  e.addEventListener('input',paintTable); e.addEventListener('change',paintTable);
-});
-document.getElementById('allcopy').addEventListener('click',function(){
-  var a=filtered(); var v=[]; a.forEach(function(d){v=v.concat(allCids(d));});
-  copy(v.join(' '),'已复制 '+a.length+' 部 / '+v.length+' 条 CID');
-});
-document.getElementById('exp').addEventListener('click',function(){
-  var rows=[['剧名','bid','作品id','上架','天数','体裁','做过','素材','最高档','>=1000','>=500','>=300','>=100','>=50','仅>=10','全部CID']];
-  filtered().forEach(function(d){
-    rows.push([d.name,d.bid,d.aweme,d.online,(d.days==null?'':d.days),d.type,(d.done?'是':'否'),d.n,tierTag(d),
-      d.t1000,d.t500,d.t300,d.t100,d.t50,d.t10,allCids(d).join(' ')]);
-  });
-  var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
-  var a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}));
-  a.download='素材剧目看板_'+"2026-12-20 02:23:53".replace(/[: ]/g,'-')+'.csv';
-  document.body.appendChild(a);a.click();setTimeout(function(){a.remove();},2000);
-  toast('已导出 CSV');
-});
-refresh();
-</script></body></html>
+  load(0);
+})();
+</script>
+</body></html>
