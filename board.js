@@ -7,6 +7,7 @@ var DATA = window.__DATA || [];
 var DM = window.__DM || {};
 var DMQ = window.__DMQ || {};
 var DM_SRC = 'live';
+var BIDNAME = {};                    /* bid→剧名：映射表(bn) + 明细 + 消耗行，都往里并 */
 
 var DM_URLS = ['https://lmyhmn.github.io/cidp-board/done_map.json','../done_map.json','./done_map.json'];
 var GAP_STAFF = (DM.staff || []).slice();
@@ -14,8 +15,9 @@ var COV_FROM = '';
 var gapStaff = '';
 var gapWin = '';
 var opened = {};
-var sortK = 'score', asc = false, tw = 0, tf = '';
+var sortK = 'score', asc = false, tw = 0, tf = '', dq = '';
 var TAB = 'today';
+var PRIO_DAYS = 5, PRIO_TIER = 1000;   /* 「优先补」：近 5 天，例外是 ≥1000 档的强数据 */
 
 /* ---------------- 基础工具 ---------------- */
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
@@ -57,11 +59,47 @@ function setBar(id,pct){
   var el=document.getElementById(id);
   if(el) el.style.width=Math.max(0,Math.min(100,pct))+'%';
 }
+function bidName(bid,nm){
+  bid=String(bid||'').replace(/[^\d]/g,'');
+  if(bid&&nm) BIDNAME[bid]=nm;
+}
+function learnBids(){
+  DATA.forEach(function(d){ if(d.bid&&d.name) bidName(d.bid,d.name); });
+  if(SPEND&&SPEND.staff) SPEND.staff.forEach(function(p){
+    (p.rows||[]).forEach(function(r){ if(r.bid&&r.name) bidName(r.bid,r.name); });
+  });
+}
+/* 分布条：rows=[{k,label,n,color}]，max 取最大项 */
+function distHtml(rows){
+  var max=1; rows.forEach(function(r){ if(r.n>max) max=r.n; });
+  return rows.map(function(r){
+    var w=Math.round(r.n/max*100);
+    return '<div class="row"><span>'+esc(r.label)+'</span>'+
+      '<div class="bar"><i style="width:'+w+'%;--c1:'+(r.c1||'#22d3ee')+';--c2:'+(r.c2||'#a78bfa')+'"></i></div>'+
+      '<b>'+r.n+'</b></div>';
+  }).join('');
+}
+/* 区块入场：先摘 .in 再补回，transition 不吃 rAF，后台标签页也不会卡在透明 */
+var fadeTimer={};
+function fadeIn(id){
+  var el=document.getElementById(id); if(!el) return;
+  el.classList.remove('in');
+  clearTimeout(fadeTimer[id]);
+  fadeTimer[id]=setTimeout(function(){ el.classList.add('in'); },30);
+}
 
 /* ---------------- 筛选（明细） ---------------- */
 function pass(d){
   if(tw && !(d.days!=null && d.days>=0 && d.days<=tw)) return false;
   if(tf && (d.type||'未分类')!==tf) return false;
+  if(dq){
+    var mine=staffOf(d), oth=othersOf(d);
+    if(dq==='none'){ if(mine.length||oth.length) return false; }
+    else if(dq.indexOf('miss')===0){
+      var i=Number(dq.slice(4))||0, who=GAP_STAFF[i];
+      if(!who||mine.indexOf(who)>=0) return false;
+    }
+  }
   var oa=document.getElementById('onlyA'), ou=document.getElementById('onlyU');
   if(oa && oa.checked && !(d.days!=null&&d.days>=0&&d.days<=3)) return false;
   if(ou && ou.checked && d.done) return false;
@@ -141,11 +179,85 @@ function paintA(){
   document.getElementById('listA').innerHTML=a.length?a.map(function(d){return cardHtml(d);}).join(''):
     '<div class="empty">最近 3 天没有新上架又跑到素材的剧</div>';
 
-  var p=DATA.filter(function(d){return d.n>0 && !staffOf(d).length && !othersOf(d).length && !d.dnf;})
+  /* 优先补：三位都没做（含“别人做过”的也排后面？不——这里严格是三位都没碰过） */
+  var all=DATA.filter(function(d){return d.n>0 && !staffOf(d).length && !othersOf(d).length && !d.dnf;})
     .sort(function(x,y){return y.score-x.score||y.n-x.n;});
-  setTxt('cP',p.length);
-  document.getElementById('listP').innerHTML=p.length?p.map(function(d,i){return cardPrio(d,i+1);}).join(''):
-    '<div class="empty">没有“三位都没做”的在跑剧</div>';
+  var recent=[], strong=[], rest=[];
+  all.forEach(function(d){
+    var isNew=(d.days!=null&&d.days>=0&&d.days<=PRIO_DAYS);
+    if(isNew) recent.push(d);
+    else if(d.t1000>0) strong.push(d);   /* 例外：数据特别好（有 ≥1000 档素材） */
+    else rest.push(d);
+  });
+  var show=recent.concat(strong);
+  var pa=document.getElementById('prioAll');
+  var expanded=!!(pa&&pa.checked);
+  var list=expanded?recent.concat(strong,rest):show;
+  setTxt('cP',list.length);
+  document.getElementById('listP').innerHTML=list.length?list.map(function(d,i){return cardPrio(d,i+1);}).join(''):
+    '<div class="empty">近 '+PRIO_DAYS+' 天没有“三位都没做”的在跑剧</div>';
+  var ph=document.getElementById('prioHint');
+  if(ph) ph.innerHTML='近 '+PRIO_DAYS+' 天 <b>'+recent.length+'</b> 部 · 更早但 ≥'+PRIO_TIER+' 档 <b>'+strong.length+'</b> 部';
+  var hd=document.getElementById('prioHide');
+  if(hd){
+    hd.className='chip'+(rest.length?' warn':'');
+    hd.innerHTML=rest.length?('已收起 <b>'+rest.length+'</b> 部更早的窄数据（勾「看全部」展开）'):'没有更早的窄数据';
+  }
+  paintTodo(recent,strong,rest);
+  paintDist();
+}
+/* 今日待办：4 个数字，点一下直接落到对应清单 */
+function paintTodo(recent,strong,rest){
+  var box=document.getElementById('todo'); if(!box) return;
+  var run=DATA.filter(function(d){return d.n>0;});
+  var n3=DATA.filter(function(d){return d.n>0&&d.days!=null&&d.days>=0&&d.days<=3&&!staffOf(d).length;});
+  var none=run.filter(function(d){return !staffOf(d).length;});
+  var nameWait=(SPEND&&SPEND.staff?SPEND.staff:[]).reduce(function(n,p){
+    return n+(p.rows||[]).filter(function(r){return !r.name&&!BIDNAME[String(r.bid||'')]&&!hasDataName(r.bid);}).length;},0);
+  var cards=[
+    {k:'近3天新上·三位没做',v:n3.length,s:'点开缺口页只看这些',c:'#fb7185',act:'n3'},
+    {k:'三位都没做（在跑全量）',v:none.length,s:'共 '+run.length+' 部在跑',c:'#a78bfa',act:'none'},
+    {k:'更早但 ≥'+PRIO_TIER+' 档',v:(strong||[]).length,s:'老剧里值得回头的',c:'#34d399',act:'strong'},
+    {k:'消耗待补剧名',v:nameWait,s:nameWait?'去消耗页补':'名字都齐了',c:'#fbbf24',act:'name'}
+  ];
+  box.innerHTML=cards.map(function(c){
+    return '<div class="td" data-todo="'+c.act+'" style="--c:'+c.c+'">'+
+      '<i>'+esc(c.k)+'</i><b>'+c.v+'</b><s>'+esc(c.s)+'</s><span class="go">查看 →</span></div>';
+  }).join('');
+}
+function hasDataName(bid){ bid=String(bid||''); for(var i=0;i<DATA.length;i++){ if(String(DATA[i].bid||'')===bid) return true; } return false; }
+function paintDist(){
+  var tb=document.getElementById('distType'), tt=document.getElementById('distTier');
+  if(tb){
+    var c={'仿真人':0,'动态漫':0,'未分类':0};
+    DATA.forEach(function(d){ var t=d.type||'未分类'; c[t]=(c[t]||0)+1; });
+    tb.innerHTML=distHtml([
+      {label:'仿真人',n:c['仿真人']||0,c1:'#34d399',c2:'#22d3ee'},
+      {label:'动态漫',n:c['动态漫']||0,c1:'#a78bfa',c2:'#818cf8'},
+      {label:'未分类',n:c['未分类']||0,c1:'#94a3b8',c2:'#64748b'}
+    ]);
+  }
+  if(tt){
+    var run=DATA.filter(function(d){return d.n>0;});
+    var b={'≥1000':0,'500–999':0,'300–499':0,'100–299':0,'50–99':0,'<50':0};
+    run.forEach(function(d){
+      var t=topTier(d);
+      if(t>=1000) b['≥1000']++;
+      else if(t>=500) b['500–999']++;
+      else if(t>=300) b['300–499']++;
+      else if(t>=100) b['100–299']++;
+      else if(t>=50) b['50–99']++;
+      else b['<50']++;
+    });
+    tt.innerHTML=distHtml([
+      {label:'≥1000',n:b['≥1000'],c1:'#fb7185',c2:'#f43f5e'},
+      {label:'500–999',n:b['500–999'],c1:'#fbbf24',c2:'#f59e0b'},
+      {label:'300–499',n:b['300–499'],c1:'#a3e635',c2:'#65a30d'},
+      {label:'100–299',n:b['100–299'],c1:'#22d3ee',c2:'#0ea5e9'},
+      {label:'50–99',n:b['50–99'],c1:'#a78bfa',c2:'#8b5cf6'},
+      {label:'<50',n:b['<50'],c1:'#94a3b8',c2:'#64748b'}
+    ]);
+  }
 }
 
 /* ---------------- 人员矩阵 ---------------- */
@@ -363,6 +475,8 @@ function applyDQ(q,src){
   if(q.updated) DM.updated=q.updated;
   if(q.from) DM.from=q.from;
   if(q.cov) COV_FROM=q.cov;
+  if(q.bn){ Object.keys(q.bn).forEach(function(k){ bidName(k,q.bn[k]); }); }   /* bid→剧名，治「待补剧名」 */
+  learnBids();
   if(Array.isArray(q.focus)&&q.focus.length&&q.focus.join('|')!==GAP_STAFF.join('|')){
     GAP_STAFF=q.focus.slice();
     gapStaff='';
@@ -408,6 +522,7 @@ function paintTable(){
       '<td><span class="tag '+typeCls(t)+'">'+esc(t)+'</span></td>'+
       '<td class="r num ton">'+d.n+'</td>'+
       '<td class="r num">'+tierTag(d)+tierBar(d)+'</td>'+
+      '<td>'+postCell(d)+'</td>'+
       '<td class="r num'+(d.t1000?' ton':'')+'">'+d.t1000+'</td>'+
       '<td class="r num">'+d.t500+'</td><td class="r num">'+d.t300+'</td>'+
       '<td class="r num">'+d.t100+'</td>'+
@@ -434,7 +549,7 @@ function detail(d){
     var cs=d.cids[k]||[];
     return '<button class="btn" data-copy="'+cs.join(' ')+'">复制 ≥'+k+'（'+cs.length+'）</button>';
   }).join('');
-  return '<tr class="det"><td></td><td colspan="11"><div class="dbox">'+
+  return '<tr class="det"><td></td><td colspan="12"><div class="dbox">'+
     '<div class="dmeta"><span>bid <b>'+(d.bid?esc(d.bid):'未取到')+'</b></span>'+
     '<span>作品 id <b>'+(d.aweme?esc(d.aweme):'未取到')+'</b></span>'+
     '<span>上线 <b>'+(d.online||'未知')+'</b></span>'+
@@ -447,6 +562,36 @@ function detail(d){
 }
 
 function refresh(){ paintKPI(); paintA(); paintGap(); paintTable(); }
+/* 明细里的「后期」格：谁做过一眼看到 */
+function postCell(d){
+  var mine=staffOf(d), oth=othersOf(d), h='';
+  mine.forEach(function(s){ h+='<span class="tag do">'+esc(s)+'</span>'; });
+  if(oth.length) h+='<span class="tag unk" title="'+esc(oth.join('、'))+'">别人 '+oth.length+'</span>';
+  if(!mine.length&&!oth.length){
+    if(d.dnf) h='<span class="tag old">表里有·没填</span>';
+    else h='<span class="tag undo">三位都没做</span>';
+  }else if(!mine.length&&oth.length){
+    h='<span class="tag unk" title="'+esc(oth.join('、'))+'">'+esc(oth.slice(0,1).join(''))+'</span>';
+  }
+  return h||'<span class="z">-</span>';
+}
+function paintDqSeg(){
+  var box=document.getElementById('dq'); if(!box) return;
+  var run=DATA.filter(function(d){return d.n>0;});
+  var c={'':0}; GAP_STAFF.forEach(function(s,i){ c['miss'+i]=0; });
+  c['none']=0;
+  run.forEach(function(d){
+    var mine=staffOf(d), oth=othersOf(d);
+    c['']++;
+    if(!mine.length&&!oth.length) c['none']++;
+    GAP_STAFF.forEach(function(s,i){ if(mine.indexOf(s)<0) c['miss'+i]++; });
+  });
+  box.innerHTML='<b data-dq=""'+(dq===''?' class="on"':'')+'>后期全部<i>'+c['']+'</i></b>'+
+    '<b data-dq="none"'+(dq==='none'?' class="on"':'')+'>三位都没做<i>'+c['none']+'</i></b>'+
+    GAP_STAFF.map(function(s,i){
+      return '<b data-dq="miss'+i+'"'+(dq==='miss'+i?' class="on"':'')+'>缺'+esc(s)+'<i>'+c['miss'+i]+'</i></b>';
+    }).join('');
+}
 
 /* ---------------- 消耗（三人：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411） ---------------- */
 var SPEND = null, spStaff = '', spTier = 0, spOpen = {};
@@ -456,17 +601,36 @@ function spLoad(btn){
   if(btn){ btn.disabled=true; btn.textContent='刷新中…'; }
   fetch('data/spend.json?t='+Date.now(),{cache:'no-store'})
     .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
-    .then(function(q){ SPEND=q; paintSpend(); toast('消耗数据已更新'); })
+    .then(function(q){ SPEND=q; learnBids(); paintSpend(); toast('消耗数据已更新'); })
     .catch(function(){ paintSpend(); toast('还没有消耗数据'); })
     .then(function(){ if(btn){ btn.disabled=false; btn.textContent='刷新消耗数据'; } });
 }
 function spName(row){
   if(row.name) return row.name;
-  var bid=String(row.bid||'');
+  var bid=String(row.bid||'').replace(/[^\d]/g,'');
   if(bid){
+    if(BIDNAME[bid]) return BIDNAME[bid];                       /* 组内表 bid→剧名（映射 bn），覆盖最广 */
     for(var i=0;i<DATA.length;i++){ if(String(DATA[i].bid||'')===bid) return DATA[i].name||bid; }
+    if(SPEND&&SPEND.staff){                                     /* 同 bid 其它行带名字就借过来 */
+      for(var j=0;j<SPEND.staff.length;j++){
+        var rs=SPEND.staff[j].rows||[];
+        for(var k=0;k<rs.length;k++){ if(String(rs[k].bid||'')===bid&&rs[k].name) return rs[k].name; }
+      }
+    }
   }
   return bid?('待补剧名（…'+bid.slice(-6)+'）'):'（无剧集归属）';
+}
+/* 这一行对应的剧上了几天：先按 bid 认剧，再按剧名认 */
+function spDays(bid,name){
+  bid=String(bid||'').replace(/[^\d]/g,'');
+  var nm=name||BIDNAME[bid]||'';
+  for(var i=0;i<DATA.length;i++){
+    var d=DATA[i];
+    if((bid&&String(d.bid||'')===bid)||(nm&&d.name===nm)){
+      return (d.days==null?-1:d.days);
+    }
+  }
+  return -1;   /* -1=不知道上架日期，按“别藏起来”处理 */
 }
 function paintSpend(){
   var crew=document.getElementById('spCrew'); if(!crew) return;
@@ -531,22 +695,34 @@ function paintSpend(){
     }).join('');
 
   /* 表：人 × 剧 */
-  var rows=[];
+  var rows=[], hidden=0;
+  var onlyRecent=!!(document.getElementById('spRecent')&&document.getElementById('spRecent').checked);
   SPEND.staff.forEach(function(p){
     if(spStaff && spStaff!==p.name) return;
     var g={};
     (p.rows||[]).forEach(function(r){
       if(spTier && !(r.t>=spTier)) return;
       var k=String(r.bid||r.cid||'');
-      if(!g[k]) g[k]={name:spName(r),bid:String(r.bid||''),cids:[],max:0,dist:{}};
+      if(!g[k]) g[k]={name:spName(r),bid:String(r.bid||''),cids:[],max:0,dist:{},days:spDays(r.bid,r.name)};
       g[k].cids.push(String(r.cid||''));
       if((r.t||0)>g[k].max) g[k].max=r.t||0;
       var tt=r.t||0; g[k].dist[tt]=(g[k].dist[tt]||0)+1;
     });
-    Object.keys(g).forEach(function(k){ g[k].p=p; rows.push(g[k]); });
+    Object.keys(g).forEach(function(k){
+      var it=g[k];
+      /* 只看近 5 天：明确知道上了 5 天以上的收起来，≥1000 档强制保留；不知道日期的也保留 */
+      if(onlyRecent && it.days>PRIO_DAYS && it.max<PRIO_TIER){ hidden++; return; }
+      it.p=p; rows.push(it);
+    });
   });
   rows.sort(function(x,y){ return y.max-x.max || y.cids.length-x.cids.length; });
   setTxt('spC',rows.length); setTxt('tS',rows.length);
+  var hEl=document.getElementById('spHide');
+  if(hEl){
+    hEl.className='chip'+(hidden?' warn':'');
+    hEl.innerHTML=hidden?('已收起 <b>'+hidden+'</b> 条更早的剧（取消勾选看全部）'):'';
+    hEl.style.display=hidden?'':'none';
+  }
 
   document.getElementById('spTb').innerHTML=rows.length?rows.map(function(g,i){
     var key='sp'+i;
@@ -602,8 +778,9 @@ function showTab(v){
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
   if(v==='gap') paintGap();
   if(v==='spend') paintSpend();
-  if(v==='all') paintTable();
+  if(v==='all'){ paintTable(); paintDqSeg(); }
   if(v==='today') paintA();
+  fadeIn('v-'+v);
   window.scrollTo({top:0,behavior:'smooth'});
 }
 document.getElementById('tabs').addEventListener('click',function(ev){
@@ -648,8 +825,8 @@ document.addEventListener('keydown',function(ev){
   else if(ev.key==='Escape'){ if(qe&&document.activeElement===qe){ qe.value=''; paintTable(); qe.blur(); } }
   else if(ev.key==='1') showTab('today');
   else if(ev.key==='2') showTab('gap');
-  else if(ev.key==='3') showTab('spend');
-  else if(ev.key==='4') showTab('all');
+  else if(ev.key==='3') showTab('all');
+  else if(ev.key==='4') showTab('spend');
   else if((ev.key==='k'||ev.key==='K')&&(ev.metaKey||ev.ctrlKey)){ ev.preventDefault(); if(qe)qe.focus(); }
 });
 document.getElementById('allcopy').addEventListener('click',function(){
@@ -725,8 +902,48 @@ function spTierChip(){
   st.querySelectorAll('b').forEach(function(x){ x.classList.toggle('on', Number(x.dataset.st||0)===spTier); });
 }
 
+/* 今日待办 → 直接落到清单 */
+(function(){
+  var td=document.getElementById('todo');
+  if(td) td.addEventListener('click',function(ev){
+    var c=ev.target.closest('[data-todo]'); if(!c) return;
+    var a=c.dataset.todo;
+    if(a==='name'){ showTab('spend'); return; }
+    gapStaff=''; gapWin=(a==='n3'?'up7':'');
+    var on=document.getElementById('onlyNone'); if(on) on.checked=true;
+    var gw=document.getElementById('gw');
+    if(gw) gw.querySelectorAll('b').forEach(function(x){ x.classList.toggle('on',x.dataset.gw===gapWin); });
+    showTab('gap');
+  });
+  var pa=document.getElementById('prioAll');
+  if(pa) pa.addEventListener('change',paintA);
+  var dqq=document.getElementById('dq');
+  if(dqq) dqq.addEventListener('click',function(ev){
+    var b=ev.target.closest('b[data-dq]'); if(!b) return;
+    dq=b.dataset.dq||''; paintDqSeg(); paintTable();
+  });
+  var sr=document.getElementById('spRecent');
+  if(sr) sr.addEventListener('change',paintSpend);
+  /* 鼠标跟随光斑（纯装饰，pointer 事件失败也不影响功能） */
+  var gl=document.getElementById('glow');
+  if(gl&&window.matchMedia&&!window.matchMedia('(prefers-reduced-motion:reduce)').matches){
+    document.addEventListener('pointermove',function(ev){
+      gl.style.transform='translate('+ev.clientX+'px,'+ev.clientY+'px) translate(-50%,-50%)';
+      gl.style.opacity='1';
+    },{passive:true});
+    document.addEventListener('pointerleave',function(){ gl.style.opacity='0'; });
+  }
+})();
+
+if(DMQ.bn){ Object.keys(DMQ.bn).forEach(function(k){ bidName(k,DMQ.bn[k]); }); }
+learnBids();
 paintTypeSeg();
 refresh();
+paintDqSeg();
+document.querySelectorAll('.view').forEach(function(s){
+  if(s.classList.contains('on')) s.classList.add('in'); else s.classList.remove('in');
+  s.classList.add('fade');
+});
 showTab('today');
 setTimeout(function(){ pullDQ(null); },120);
 setTimeout(function(){ spLoad(null); },800);
