@@ -847,7 +847,7 @@ document.getElementById('allcopy').addEventListener('click',function(){
 document.getElementById('exp').addEventListener('click',function(){
   var rows=[['剧名','bid','作品id','上架','天数','体裁','做过','素材','最高档','>=1000','>=500','>=300','>=100','>=50','仅>=10','全部CID']];
   filtered().forEach(function(d){
-    rows.push([d.name,d.bid,d.aweme,d.online,(d.days==null?'':d.days),d.type,(d.done?'是':'否'),d.n,tierTag(d),
+    rows.push([d.name,d.bid,d.aweme,d.online,(d.days==null?'':d.days),d.type,(staffOf(d).length||othersOf(d).length?'是':'否'),d.n,tierTag(d),
       d.t1000,d.t500,d.t300,d.t100,d.t50,d.t10,allCids(d).join(' ')]);
   });
   var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
