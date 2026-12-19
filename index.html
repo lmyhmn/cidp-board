@@ -269,6 +269,28 @@ code.cp:active{transform:scale(.95)}
 .idrow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:11.5px;margin-bottom:9px;
   padding-bottom:8px;border-bottom:1px solid var(--line2)}
 .idrow .k{color:var(--tx3);font-weight:600}
+/* 访问门 */
+body.locked{overflow:hidden}
+#gate{display:none;position:fixed;inset:0;z-index:200;align-items:center;justify-content:center;
+  background:radial-gradient(1200px 600px at 50% 0%,rgba(34,211,238,.10),transparent 60%),rgba(6,9,16,.96);
+  backdrop-filter:blur(14px)}
+#gate .gbox{width:min(360px,86vw);padding:26px 24px;border-radius:16px;text-align:center;
+  background:linear-gradient(180deg,rgba(20,28,44,.96),rgba(12,17,28,.96));
+  border:1px solid rgba(34,211,238,.28);box-shadow:0 30px 80px -30px rgba(34,211,238,.7);
+  animation:gateIn .34s cubic-bezier(.2,.9,.3,1)}
+@keyframes gateIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+#gate .gt{font-size:15px;font-weight:700;color:#e6f9ff;letter-spacing:.02em;margin-bottom:6px}
+#gate .gs{font-size:11.5px;color:var(--tx3);margin-bottom:16px;line-height:1.6}
+#gate input{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:10px;font-size:14px;
+  text-align:center;letter-spacing:.24em;color:#e6f9ff;background:rgba(255,255,255,.05);
+  border:1px solid rgba(255,255,255,.14);outline:none;transition:.18s}
+#gate input:focus{border-color:rgba(34,211,238,.7);background:rgba(34,211,238,.09);
+  box-shadow:0 0 0 3px rgba(34,211,238,.13)}
+#gate .gbtn{margin-top:14px;width:100%;padding:10px;border-radius:10px;border:0;cursor:pointer;
+  font-size:13px;font-weight:700;color:#04121a;letter-spacing:.06em;
+  background:linear-gradient(135deg,#22d3ee,#38bdf8);transition:.18s}
+#gate .gbtn:hover{filter:brightness(1.12);transform:translateY(-1px)}
+#gate .gtip{height:16px;margin-top:9px;font-size:11.5px;color:#fda4af}
 .dacts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
 
 .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(14px);
@@ -454,6 +476,15 @@ code.cp:active{transform:scale(.95)}
 <div class="toast" id="toast"></div>
 <div id="bootErr" style="display:none;margin:12px 16px;padding:10px 12px;border-radius:10px;
   border:1px solid rgba(251,113,133,.4);background:rgba(251,113,133,.1);color:#fda4af;font-size:12.5px"></div>
+<div id="gate">
+  <div class="gbox">
+    <div class="gt">素材总看板</div>
+    <div class="gs">这是内部看板，请输入访问码<br><span style="opacity:.6">（带快照链接的页面不需要）</span></div>
+    <input id="gateInp" type="password" inputmode="text" autocomplete="off" placeholder="访问码">
+    <button class="gbtn" onclick="window.__gateSubmit()">进入</button>
+    <div class="gtip" id="gateTip"></div>
+  </div>
+</div>
 <script>
 /* 静态壳：只负责取数，渲染全在 board.js。
    数据来自同仓 data/latest.json；带 ?d=YYYYMMDD-HHMMSS 时读 data/p/<stamp>.json（历史快照）。 */
@@ -461,11 +492,73 @@ code.cp:active{transform:scale(.95)}
   var qs = new URLSearchParams(location.search);
   var d = (qs.get('d') || '').replace(/[^0-9-]/g, '');
   var cands = d ? ['data/p/' + d + '.json'] : ['data/latest.json'];
+
+  /* ---------- 访问门：带快照参数才对外开放，直接打开主页面要访问码 ---------- */
+  /* 改口令：把 PASS_HASH 换成新口令的 sha256（浏览器控制台: crypto.subtle.digest 或在线 sha256 工具）。
+     默认口令 cidp2026 */
+  var PASS_HASH = ['3a30edbed2571f1ce7fcfeede84700d17078aa61e7750514dd18e1f23760c4c1'];
+  var OK_KEY = 'cidp_gate_ok';
+  function isSnapshot() {
+    var raw = (qs.get('d') || '').trim();
+    if (!raw) return false;
+    /* 只认时间戳形态（2026-12-20 04:15:39 / 20261220-041539 / 2026-12-20-04-15-39），
+       别的值一律当主页面处理，免得 ?d=latest 这种把门绕过去 */
+    return /^[\d\-: T]+$/.test(raw) && raw.replace(/\D/g, '').length >= 12;
+  }
+  function unlocked() {
+    try {
+      var v = JSON.parse(localStorage.getItem(OK_KEY) || 'null');
+      return !!(v && v.ok && Date.now() - (v.t || 0) < 30 * 86400e3);
+    } catch (e) { return false; }
+  }
+  function sha256(s) {
+    if (!(window.crypto && crypto.subtle)) return Promise.resolve('');
+    var buf = new TextEncoder().encode(s);
+    return crypto.subtle.digest('SHA-256', buf).then(function (h) {
+      return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+    });
+  }
+  function showGate() {
+    var g = document.getElementById('gate');
+    if (!g) return;
+    g.style.display = 'flex';
+    document.body.classList.add('locked');
+    var inp = document.getElementById('gateInp');
+    if (inp) inp.focus();
+  }
+  function hideGate() {
+    var g = document.getElementById('gate');
+    if (g) g.style.display = 'none';
+    document.body.classList.remove('locked');
+  }
+  window.__gateSubmit = function () {
+    var inp = document.getElementById('gateInp');
+    var tip = document.getElementById('gateTip');
+    var code = String((inp && inp.value) || '').trim();
+    if (!code) { if (tip) tip.textContent = '先输入访问码'; return; }
+    sha256(code).then(function (h) {
+      if (PASS_HASH.indexOf(h) < 0) {
+        if (tip) tip.textContent = '口令不对';
+        if (inp) { inp.value = ''; inp.focus(); }
+        return;
+      }
+      try { localStorage.setItem(OK_KEY, JSON.stringify({ ok: 1, t: Date.now() })); } catch (e) {}
+      hideGate();
+      load(0);
+    });
+  };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && document.getElementById('gate') && document.getElementById('gate').style.display === 'flex') window.__gateSubmit();
+  });
+
   function fail(msg) {
     var el = document.getElementById('bootErr');
     if (!el) { alert(msg); return; }
     el.style.display = 'block';
     el.textContent = msg;
+  }
+  function bootPlaceholder() {
+    var st = document.getElementById('stamp'); if (st) st.textContent = '待解锁';
   }
   function boot(p) {
     var meta = p.meta || {};
@@ -490,7 +583,12 @@ code.cp:active{transform:scale(.95)}
       .then(boot)
       .catch(function () { load(i + 1); });
   }
-  load(0);
+  if (isSnapshot() || unlocked()) {
+    load(0);
+  } else {
+    bootPlaceholder();
+    showGate();
+  }
 })();
 </script>
 </body></html>
