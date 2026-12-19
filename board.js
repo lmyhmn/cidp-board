@@ -485,9 +485,10 @@ function paintSpend(){
   var at=SPEND.ts?new Date(SPEND.ts):(SPEND.at?new Date(SPEND.at):null);
   var atTxt=at?(at.getFullYear()+'-'+String(at.getMonth()+1).padStart(2,'0')+'-'+String(at.getDate()).padStart(2,'0')+' '+
     String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0')):'—';
-  setTxt('spNote','按工号看素材消耗：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411。口径 '+spCtName(SPEND.ct)+
+  var noteEl=document.getElementById('spNote');
+  if(noteEl) noteEl.innerHTML='按工号看素材消耗：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411。口径 '+spCtName(SPEND.ct)+
     ' · 过审≤'+(SPEND.days||'—')+'天 · 档位 '+tiers.map(function(t){return '≥'+t;}).join(' / ')+
-    '　·　数据时间 <b>'+atTxt+'</b>（脚本每轮巡检顺手采集）');
+    '　·　数据时间 <b>'+atTxt+'</b>（脚本每轮巡检顺手采集）';
 
   var total=0, geTop=0, uniq=0;
   SPEND.staff.forEach(function(p){ total+=p.total||0; (p.rows||[]).forEach(function(r){ if(r.t>=top) geTop++; }); });
@@ -500,8 +501,7 @@ function paintSpend(){
   document.getElementById('spSum').innerHTML=
     SPEND.staff.map(function(p){ return '<span class="chip'+(spStaff===p.name?' ok':'')+'">'+esc(p.name)+
       ' <b>'+(p.total||0)+'</b> 条</span>'; }).join('')+
-    '<span class="chip">合计<b>'+total+'</b>条素材</span>'+cntTxt.join('')+
-    '<span class="chip hot">≥'+top+'<b>'+geTop+'</b></span>';
+    '<span class="chip">合计<b>'+total+'</b>条素材</span>'+cntTxt.join('');
 
   /* 卡片 */
   crew.innerHTML=SPEND.staff.map(function(p){
