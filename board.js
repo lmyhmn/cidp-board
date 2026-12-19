@@ -212,7 +212,9 @@ function paintA(){
   all.forEach(function(d){
     var isNew=(d.days!=null&&d.days>=0&&d.days<=PRIO_DAYS);
     if(isNew) recent.push(d);
-    else if(d.t1000>0) strong.push(d);   /* 例外：数据特别好（有 ≥1000 档素材） */
+    /* 老剧例外收紧：光有一条过千不算“数据特别好”，容易把九十月的老库塞满。
+       现在要求 ≥1000 档且素材 ≥3 条（说明这条剧还在放量） */
+    else if(d.t1000>0 && (d.n||0)>=3) strong.push(d);
     else rest.push(d);
   });
   var show=recent.concat(strong);
@@ -227,7 +229,7 @@ function paintA(){
   document.getElementById('listP').innerHTML=list.length?list.map(function(d,i){return cardPrio(d,i+1);}).join(''):
     '<div class="empty">近 '+PRIO_DAYS+' 天没有“三位都没做”的在跑剧</div>';
   var ph=document.getElementById('prioHint');
-  if(ph) ph.innerHTML='近 '+PRIO_DAYS+' 天 <b>'+recent.length+'</b> 部 · 更早但 ≥'+PRIO_TIER+' 档 <b>'+strong.length+'</b> 部'
+  if(ph) ph.innerHTML='近 '+PRIO_DAYS+' 天 <b>'+recent.length+'</b> 部 · 老剧里 ≥1000 档且素材 ≥3 条 <b>'+strong.length+'</b> 部'
     +(expanded?' · 已展开到近 '+win+' 天':'');
   var hd=document.getElementById('prioHide');
   if(hd){
@@ -250,7 +252,7 @@ function paintTodo(recent,strong,rest){
   var cards=[
     {k:'近3天新上·三位没做',v:n3.length,s:'点开缺口页只看这些',c:'#fb7185',act:'n3'},
     {k:'三位都没做（在跑全量）',v:none.length,s:'共 '+run.length+' 部在跑',c:'#a78bfa',act:'none'},
-    {k:'更早但 ≥'+PRIO_TIER+' 档',v:(strong||[]).length,s:'老剧里值得回头的',c:'#34d399',act:'strong'},
+    {k:'老剧·≥1000 档且 ≥3 条',v:(strong||[]).length,s:'这些还在放量，值得回头',c:'#34d399',act:'strong'},
     {k:'消耗待补剧名',v:nameWait,s:nameWait?'去消耗页补':'名字都齐了',c:'#fbbf24',act:'name'}
   ];
   box.innerHTML=cards.map(function(c){
