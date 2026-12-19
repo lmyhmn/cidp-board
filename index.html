@@ -479,7 +479,7 @@ body.locked{overflow:hidden}
 <div id="gate">
   <div class="gbox">
     <div class="gt">素材总看板</div>
-    <div class="gs">这是内部看板，请输入访问码<br><span style="opacity:.6">（带快照链接的页面不需要）</span></div>
+    <div class="gs">这是内部看板，请输入访问码</div>
     <input id="gateInp" type="password" inputmode="text" autocomplete="off" placeholder="访问码">
     <button class="gbtn" onclick="window.__gateSubmit()">进入</button>
     <div class="gtip" id="gateTip"></div>
@@ -493,11 +493,14 @@ body.locked{overflow:hidden}
   var d = (qs.get('d') || '').replace(/[^0-9-]/g, '');
   var cands = d ? ['data/p/' + d + '.json'] : ['data/latest.json'];
 
-  /* ---------- 访问门：带快照参数才对外开放，直接打开主页面要访问码 ---------- */
-  /* 改口令：把 PASS_HASH 换成新口令的 sha256（浏览器控制台: crypto.subtle.digest 或在线 sha256 工具）。
-     默认口令 cidp2026 */
-  var PASS_HASH = ['3a30edbed2571f1ce7fcfeede84700d17078aa61e7750514dd18e1f23760c4c1'];
+  /* ---------- 访问门 + 数据解密 ----------
+     主页面（无 ?d=）必须过门；数据文件走 AES-GCM 加密，光抓到 json 也是乱码。
+     改口令：把 PASS_HASH 换成新口令的 sha256（口令同时当解密密钥，两边必须一致）。
+     快照链接（?d=时间戳）不过门，那本来就是发给别人看的。 */
+  var PASS_HASH = ['abda13c80e79a3b179362932c3e0e583a466f96a0f250330998651c7d8aa27a7'];
   var OK_KEY = 'cidp_gate_ok';
+  var PENDING = null;      /* 待解密的加密包 */
+  var GATE_MODE = '';
   function isSnapshot() {
     var raw = (qs.get('d') || '').trim();
     if (!raw) return false;
@@ -508,8 +511,8 @@ body.locked{overflow:hidden}
   function unlocked() {
     try {
       var v = JSON.parse(localStorage.getItem(OK_KEY) || 'null');
-      return !!(v && v.ok && Date.now() - (v.t || 0) < 30 * 86400e3);
-    } catch (e) { return false; }
+      return (v && v.ok && Date.now() - (v.t || 0) < 30 * 86400e3) ? String(v.pw || '') : '';
+    } catch (e) { return ''; }
   }
   function sha256(s) {
     if (!(window.crypto && crypto.subtle)) return Promise.resolve('');
@@ -518,13 +521,39 @@ body.locked{overflow:hidden}
       return Array.prototype.map.call(new Uint8Array(h), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
     });
   }
-  function showGate() {
+  /* ---- AES-GCM 解密：PBKDF2-SHA256(15 万次) 派生 256 位密钥 ---- */
+  function b64buf(s) {
+    var b = atob(String(s || '').replace(/\s/g, '')), u = new Uint8Array(b.length);
+    for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i);
+    return u;
+  }
+  function aesKey(pw, saltB64) {
+    var raw = new TextEncoder().encode(pw);
+    return crypto.subtle.importKey('raw', raw, 'PBKDF2', false, ['deriveKey'])
+      .then(function (base) {
+        return crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: b64buf(saltB64), iterations: 150000, hash: 'SHA-256' },
+          base, { name: 'AES-GCM', length: 256 }, false, ['decrypt']
+        );
+      });
+  }
+  function decrypt(enc, pw) {
+    if (!(window.crypto && crypto.subtle)) return Promise.reject(new Error('这个浏览器不支持解密'));
+    return aesKey(pw, enc.salt).then(function (k) {
+      return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64buf(enc.iv) }, k, b64buf(enc.ct));
+    }).then(function (buf) {
+      return JSON.parse(new TextDecoder().decode(buf));
+    });
+  }
+  function showGate(msg) {
     var g = document.getElementById('gate');
     if (!g) return;
     g.style.display = 'flex';
     document.body.classList.add('locked');
+    var tip = document.getElementById('gateTip');
+    if (tip && msg) tip.textContent = msg;
     var inp = document.getElementById('gateInp');
-    if (inp) inp.focus();
+    if (inp) { inp.value = ''; setTimeout(function () { inp.focus(); }, 30); }
   }
   function hideGate() {
     var g = document.getElementById('gate');
@@ -536,15 +565,24 @@ body.locked{overflow:hidden}
     var tip = document.getElementById('gateTip');
     var code = String((inp && inp.value) || '').trim();
     if (!code) { if (tip) tip.textContent = '先输入访问码'; return; }
+    if (tip) tip.textContent = '校验中…';
     sha256(code).then(function (h) {
       if (PASS_HASH.indexOf(h) < 0) {
         if (tip) tip.textContent = '口令不对';
         if (inp) { inp.value = ''; inp.focus(); }
-        return;
+        return '';
       }
-      try { localStorage.setItem(OK_KEY, JSON.stringify({ ok: 1, t: Date.now() })); } catch (e) {}
-      hideGate();
-      load(0);
+      try { localStorage.setItem(OK_KEY, JSON.stringify({ ok: 1, t: Date.now(), pw: code })); } catch (e) {}
+      if (!PENDING) { if (tip) tip.textContent = ''; hideGate(); load(0); return ''; }
+      return decrypt(PENDING, code).then(function (p) {
+        PENDING = null;
+        if (tip) tip.textContent = '';
+        hideGate();
+        boot(p);
+        return '';
+      }).catch(function () {
+        if (tip) tip.textContent = '解密失败：口令和这批数据不匹配';
+      });
     });
   };
   document.addEventListener('keydown', function (e) {
@@ -576,11 +614,29 @@ body.locked{overflow:hidden}
     s.onerror = function () { fail('board.js 没加载到：检查仓库里 board.js 是否和 index.html 同目录'); };
     document.body.appendChild(s);
   }
+  function onPayload(p) {
+    if (p && p.enc === 1) {
+      var pw = unlocked();
+      if (!pw) {
+        PENDING = p;
+        showGate('这批数据是加密的，输入访问码后自动解密');
+        return;
+      }
+      decrypt(p, pw).then(function (real) {
+        PENDING = null; hideGate(); boot(real);
+      }).catch(function () {
+        PENDING = p;
+        showGate('解密失败：访问码和这批数据对不上');
+      });
+      return;
+    }
+    boot(p);
+  }
   function load(i) {
     if (i >= cands.length) { fail('取数失败：' + cands.join(' / ') + '（页面刚推上去时 Pages 还在构建，等 30 秒刷新）'); return; }
     fetch(cands[i] + (cands[i].indexOf('?') < 0 ? '?t=' + Date.now() : ''), { cache: 'no-store' })
       .then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
-      .then(boot)
+      .then(onPayload)
       .catch(function () { load(i + 1); });
   }
   if (isSnapshot() || unlocked()) {
