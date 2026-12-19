@@ -63,6 +63,7 @@ body{
   transition:border-color .16s,color .16s,background .16s,transform .16s,box-shadow .16s}
 .btn:hover{border-color:rgba(34,211,238,.5);color:#fff;transform:translateY(-1px);
   box-shadow:0 8px 20px -12px rgba(34,211,238,.8)}
+.btn.on{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.55);color:#a5f3fc}
 .btn.pri{background:linear-gradient(180deg,rgba(34,211,238,.3),rgba(99,102,241,.26));
   border-color:rgba(34,211,238,.45);color:#eaf9ff;box-shadow:0 4px 16px -6px rgba(34,211,238,.7)}
 .btn.ghost{background:transparent}
@@ -386,7 +387,7 @@ body.locked{overflow:hidden}
         <span class="live" id="prioHint"></span></div>
       <div class="note">只列<b>近 10 天</b>上架的三位都没碰过的在跑剧；老剧只留<b>≥1000 档且素材 ≥3 条</b>的（还在放量），其余收进「看全部」——勾上就展开到<b>当月</b>（月初不足 15 天时按近 15 天）</div>
       <div class="tools" style="margin-bottom:10px">
-        <label class="sw"><input type="checkbox" id="prioAll"> 看全部（展开到当月）</label>
+        <button class="btn" id="prioAll" data-on="0" title="默认只显示近 10 天；点一下把这些老剧也展开">显示老剧</button>
         <span style="flex:1 1 auto"></span>
         <span class="chip" id="prioHide"></span>
       </div>
@@ -415,7 +416,7 @@ body.locked{overflow:hidden}
           <b data-gw="" class="on">全部在跑</b><b data-gw="up7">近7天上架</b><b data-gw="new7">近7天有新增</b>
         </div>
         <label class="sw"><input type="checkbox" id="onlyNone"> 只看三位都没做</label>
-        <label class="sw" title="默认只列近 10 天上的；勾上展开到当月（月初不足 15 天按近 15 天）"><input type="checkbox" id="gapAll"> 看全部（展开到当月）</label>
+        <button class="btn" id="gapAll" data-on="0" title="默认只列近 10 天上的；点一下展开到当月（月初不足 15 天按近 15 天）">显示老剧</button>
         <span class="chip" id="gapHide"></span>
         <span style="flex:1 1 auto"></span>
         <button class="btn" id="expGap">导出缺口 CSV</button>
