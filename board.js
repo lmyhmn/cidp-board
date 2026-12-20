@@ -897,7 +897,7 @@ function paintGroup(){
 
 function paintSpend(){
   var crew=document.getElementById('spCrew'); if(!crew) return;
-  paintGroup();
+  try{ paintGroup(); }catch(e){ /* 全组那块出错不能把单人消耗整页带崩 */ }
   var emptyEl=document.getElementById('spEmpty');
   if(!SPEND||!SPEND.staff||!SPEND.staff.length){
     crew.innerHTML=''; setTxt('spC','—'); setTxt('tS','—');
