@@ -693,7 +693,7 @@ function refresh(){ paintKPI(); paintA(); paintGap(); paintTable(); }
 function othChips(oth,max){
   if(!oth||!oth.length) return '';
   var lim=max||3, show=oth.slice(0,lim);
-  var h=show.map(function(s){return '<span class="tag oth" title="组内表里记的后期（不是三位主力）">'+esc(s)+'</span>';}).join('');
+  var h=show.map(function(s){return '<span class="tag oth" title="非红果后期">'+esc(s)+'</span>';}).join('');
   if(oth.length>lim) h+='<span class="tag oth" title="'+esc(oth.join('、'))+'">+'+(oth.length-lim)+'</span>';
   return h;
 }
