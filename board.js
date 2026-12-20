@@ -726,7 +726,7 @@ function paintDqSeg(){
     }).join('');
 }
 
-/* ---------------- 消耗（三人：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411） ---------------- */
+/* ---------------- 消耗（五人：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411 / 邢超凡 H1205 / 刘清云 H898） ---------------- */
 var SPEND = null, spStaff = '', spTier = 0, spOpen = {};
 function spCtName(ct){ return ({1:'累计',2:'今天',3:'昨天'})[ct]||'今天'; }
 function spLoad(btn){
@@ -808,7 +808,7 @@ function paintSpend(){
     document.getElementById('spSum').innerHTML='';
     document.getElementById('spTier').innerHTML='';
     document.getElementById('spTb').innerHTML='';
-    emptyEl.innerHTML='<div class="empty">还没有消耗数据：到油猴面板「检测」页点一下「采集三人消耗→看板」，半分钟后再刷新这里</div>';
+    emptyEl.innerHTML='<div class="empty">还没有消耗数据：到油猴面板「检测」页点一下「采集五人消耗→看板」，半分钟后再刷新这里</div>';
     var tbx=document.getElementById('spTier'); if(tbx){ tbx.innerHTML=''; tbx.style.display='none'; }
     return;
   }
@@ -819,7 +819,7 @@ function paintSpend(){
   var atTxt=at?(at.getFullYear()+'-'+String(at.getMonth()+1).padStart(2,'0')+'-'+String(at.getDate()).padStart(2,'0')+' '+
     String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0')):'—';
   var noteEl=document.getElementById('spNote');
-  if(noteEl) noteEl.innerHTML='按工号看素材消耗：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411。口径 '+spCtName(SPEND.ct)+
+  if(noteEl) noteEl.innerHTML='按工号看素材消耗：刘明宇 H1143 / 胡忠燕 H1430 / 栾家林 H1411 / 邢超凡 H1205 / 刘清云 H898。口径 '+spCtName(SPEND.ct)+
     ' · 过审≤'+(SPEND.days||'—')+'天 · 档位 '+tiers.map(function(t){return '≥'+t;}).join(' / ')+
     '　·　数据时间 <b>'+atTxt+'</b>（脚本每轮巡检顺手采集）';
 
