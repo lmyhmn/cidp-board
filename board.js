@@ -473,7 +473,7 @@ function paintGap(){
     }).join('');
     var gapTxt;
     if(c.mine.length) gapTxt='<span class="miss soft">缺 '+esc(miss.join('、'))+'</span>';
-    else if(c.kind==='other') gapTxt='<span class="tag do">已有人做：'+esc(c.others.join('、'))+'</span>';
+    else if(c.kind==='other') gapTxt='<span class="tag oth">已有人做</span> '+othChips(c.others,4);
     else if(c.kind==='nofill') gapTxt='<span class="tag" style="background:rgba(251,191,36,.14);color:#fcd34d;border-color:rgba(251,191,36,.3)" title="组内表里有这部剧，但那行没写后期">表里有·没填后期</span>';
     else if(c.kind==='old') gapTxt='<span class="tag" title="上架比组内表最早的日子表还早，表里没有那几天记录">上线早于表起始·查不到</span>';
     else gapTxt='<span class="tag undo">表里查无此剧</span>';
@@ -689,16 +689,22 @@ function detail(d){
 }
 
 function refresh(){ paintKPI(); paintA(); paintGap(); paintTable(); }
+/* 非三位的其他后期：直接显示名字，但用灰底虚线标签和三位（蓝）区分开 */
+function othChips(oth,max){
+  if(!oth||!oth.length) return '';
+  var lim=max||3, show=oth.slice(0,lim);
+  var h=show.map(function(s){return '<span class="tag oth" title="组内表里记的后期（不是三位主力）">'+esc(s)+'</span>';}).join('');
+  if(oth.length>lim) h+='<span class="tag oth" title="'+esc(oth.join('、'))+'">+'+(oth.length-lim)+'</span>';
+  return h;
+}
 /* 明细里的「后期」格：谁做过一眼看到 */
 function postCell(d){
   var mine=staffOf(d), oth=othersOf(d), h='';
   mine.forEach(function(s){ h+='<span class="tag do">'+esc(s)+'</span>'; });
-  if(oth.length) h+='<span class="tag unk" title="'+esc(oth.join('、'))+'">别人 '+oth.length+'</span>';
+  if(oth.length) h+=othChips(oth);
   if(!mine.length&&!oth.length){
     if(d.dnf) h='<span class="tag old">表里有·没填</span>';
     else h='<span class="tag undo">三位都没做</span>';
-  }else if(!mine.length&&oth.length){
-    h='<span class="tag unk" title="'+esc(oth.join('、'))+'">'+esc(oth.slice(0,1).join(''))+'</span>';
   }
   return h||'<span class="z">-</span>';
 }
