@@ -800,8 +800,104 @@ function spTs(ms,short){
   var hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   return md+' '+hm;
 }
+/* ---------------- 全组总量（标签 qyqf）：跟单人消耗分开的一块 ---------------- */
+var GP_ROSTER=[{id:'H1143',name:'刘明宇'},{id:'H1430',name:'胡忠燕'},{id:'H1411',name:'栾家林'},
+  {id:'H1205',name:'邢超凡'},{id:'H898',name:'刘清云'},{id:'H1310',name:'张冉冉'},{id:'H1490',name:'王辰磊'}];
+function paintGroup(){
+  var crew=document.getElementById('gpCrew'); if(!crew) return;
+  var G=(SPEND&&SPEND.group)?SPEND.group:null;
+  var emptyEl=document.getElementById('gpEmpty');
+  var sumEl=document.getElementById('gpSum');
+  var tbEl=document.getElementById('gpTb');
+  if(!G||!G.staff||!G.staff.length){
+    crew.innerHTML=''; if(sumEl) sumEl.innerHTML=''; if(tbEl) tbEl.innerHTML='';
+    setTxt('gpC','—');
+    if(emptyEl) emptyEl.innerHTML='<div class="empty">还没有全组数据：油猴里「采集五人消耗→看板」会顺带按标签 qyqf 拉一次全组，采完刷新这里就有</div>';
+    return;
+  }
+  if(emptyEl) emptyEl.innerHTML='';
+  var tiers=(G.tiers||[100,500,1000,10000]).slice().sort(function(a,b){return a-b;});
+  var top=tiers[tiers.length-1];
+  /* 名单以脚本给的为准，缺的补「暂无」，保证七个人都露出来 */
+  var list=G.staff.slice();
+  GP_ROSTER.forEach(function(r){
+    var hit=false;
+    for(var i=0;i<list.length;i++){ if(list[i].id===r.id){ hit=true; break; } }
+    if(!hit) list.push({id:r.id,name:r.name,total:0,rows:[],counts:{},missing:true});
+  });
+  list.sort(function(a,b){ return (b.total||0)-(a.total||0); });
+  var total=Number(G.total)||0;
+  setTxt('gpC',total);
+  var at=G.at?new Date(G.at):null;
+  var atTxt=at?(at.getFullYear()+'-'+String(at.getMonth()+1).padStart(2,'0')+'-'+String(at.getDate()).padStart(2,'0')+' '+
+    String(at.getHours()).padStart(2,'0')+':'+String(at.getMinutes()).padStart(2,'0')):'—';
+  var noteEl=document.getElementById('gpNote');
+  if(noteEl) noteEl.innerHTML='整个组按标签 <b>'+(G.tag||'qyqf')+'</b> 拉一次，不看是谁的；再按每条素材上的工号（标签或文件名里的 Hxxxx）归到人。'+
+    '口径 '+spCtName(G.ct)+' · 过审≤'+(G.days||'—')+'天 · 档位 '+tiers.map(function(t){return '≥'+t;}).join(' / ')+
+    '　·　数据时间 <b>'+atTxt+'</b>　·　这跟下面「单人消耗」是两回事：这里是全组总量'+
+    (G.unknown?('，其中 '+G.unknown+' 条没标后期'):'')+(G.multi?('，'+G.multi+' 条标了多个工号（只算第一个）'):'');
+
+  /* 汇总条 */
+  if(sumEl){
+    sumEl.innerHTML=list.map(function(p){
+      return '<span class="chip">'+esc(p.name||'未标注后期')+' <b>'+(p.total||0)+'</b> 条</span>';
+    }).join('')+'<span class="chip">全组合计<b>'+total+'</b>条素材</span>';
+  }
+
+  /* 卡片：有数据的实心，没数据的写「暂无」 */
+  crew.innerHTML=list.map(function(p){
+    if(!p.total){
+      return '<div class="cw" style="opacity:.62">'+
+        '<div class="n"><span>'+esc(p.name)+'</span><i>'+esc(p.id||'—')+'</i></div>'+
+        '<div class="pg"><i style="width:0%"></i></div>'+
+        '<div class="s"><span style="color:#94a3b8">暂无</span><span>这个标签下没见到他的素材</span></div>'+
+        '</div>';
+    }
+    var c=bucketCounts(p.rows||[],tiers);
+    var pct=total?Math.round((p.total||0)/total*100):0;
+    var tiersTxt=tiers.slice().reverse().map(function(t){
+      var v=c[t]; var bad=((p.counts||{})[t]===-1);
+      return '<span>≥'+t+' <b>'+(bad?'—':(v||0))+'</b></span>';
+    }).join('');
+    var hi=c[top]||0;
+    return '<div class="cw">'+
+      '<div class="n"><span>'+esc(p.name||'未标注后期')+'</span><i>'+esc(p.id||'—')+'</i></div>'+
+      '<div class="pg"><i style="width:'+pct+'%"></i></div>'+
+      '<div class="s"><span>素材 <b style="color:#7dd3fc">'+(p.total||0)+'</b> 条</span><span>≥'+top+' 仅 '+hi+' 条</span></div>'+
+      '<div class="s" style="margin-top:4px;flex-wrap:wrap;gap:8px">'+tiersTxt+'</div>'+
+      '</div>';
+  }).join('');
+
+  /* 表：人一行，列出最高档和剧名 */
+  if(tbEl){
+    tbEl.innerHTML=list.map(function(p){
+      var rows=(p.rows||[]).slice().sort(function(a,b){ return (b.t||0)-(a.t||0); });
+      var max=0; rows.forEach(function(r){ if((r.t||0)>max) max=r.t||0; });
+      var c=bucketCounts(rows,tiers);
+      var dist=tiers.slice().reverse().filter(function(t){ return (c[t]||0)>0; })
+        .map(function(t){ return '<span class="tag '+(t>=1000?'undo':'tier')+'">≥'+t+' · '+c[t]+'</span>'; }).join('');
+      var names=[], seen={};
+      rows.forEach(function(r){
+        var nm=spName(r);
+        if(!nm||seen[nm]) return;
+        seen[nm]=1; names.push(nm);
+      });
+      var nameTxt=names.length?(esc(names.slice(0,3).join(' / '))+(names.length>3?(' 等 '+names.length+' 部'):'')):
+        (p.total?'<span class="z">剧名待补</span>':'<span class="z">暂无</span>');
+      return '<tr class="main"><td class="name">'+esc(p.name||'未标注后期')+
+        (p.total?'':' <span class="tag unk">暂无</span>')+'</td>'+
+        '<td class="num" style="color:#8ea0bd">'+esc(p.id||'—')+'</td>'+
+        '<td class="r num ton">'+(p.total||0)+'</td>'+
+        '<td class="r num">'+(max?('≥'+max):'<span class="z">—</span>')+'</td>'+
+        '<td>'+(dist||'<span class="z">—</span>')+'</td>'+
+        '<td style="font-size:12px;color:#a9b6cc">'+nameTxt+'</td></tr>';
+    }).join('');
+  }
+}
+
 function paintSpend(){
   var crew=document.getElementById('spCrew'); if(!crew) return;
+  paintGroup();
   var emptyEl=document.getElementById('spEmpty');
   if(!SPEND||!SPEND.staff||!SPEND.staff.length){
     crew.innerHTML=''; setTxt('spC','—'); setTxt('tS','—');
