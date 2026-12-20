@@ -387,7 +387,8 @@ body.locked{overflow:hidden}
         <span class="live" id="prioHint"></span></div>
       <div class="note">只列<b>近 10 天</b>上架的三位都没碰过的在跑剧；老剧只留<b>≥1000 档且素材 ≥3 条</b>的（还在放量），其余收进「看全部」——勾上就展开到<b>当月</b>（月初不足 15 天时按近 15 天）</div>
       <div class="tools" style="margin-bottom:10px">
-        <button class="btn" id="prioAll" data-on="0" title="默认只显示近 10 天；点一下把这些老剧也展开">显示老剧</button>
+        <button class="btn" id="prioMonth" data-on="0" title="展开到本月（月初不足 15 天按近 15 天）">看本月</button>
+        <button class="btn" id="prioOld" data-on="0" title="只看 20 天以上的老库">看 20 天以上</button>
         <span style="flex:1 1 auto"></span>
         <span class="chip" id="prioHide"></span>
       </div>
@@ -415,8 +416,9 @@ body.locked{overflow:hidden}
         <div class="seg" id="gw">
           <b data-gw="" class="on">全部在跑</b><b data-gw="up7">近7天上架</b><b data-gw="new7">近7天有新增</b>
         </div>
-        <label class="sw"><input type="checkbox" id="onlyNone"> 只看三位都没做</label>
-        <button class="btn" id="gapAll" data-on="0" title="默认只列近 10 天上的；点一下展开到当月（月初不足 15 天按近 15 天）">显示老剧</button>
+        <button class="btn" id="onlyNone" data-on="0">只看三位都没做</button>
+        <button class="btn" id="gapMonth" data-on="0" title="展开到本月（月初不足 15 天按近 15 天）">看本月</button>
+        <button class="btn" id="gapOld" data-on="0" title="只看 20 天以上的老库">看 20 天以上</button>
         <span class="chip" id="gapHide"></span>
         <span style="flex:1 1 auto"></span>
         <button class="btn" id="expGap">导出缺口 CSV</button>
@@ -438,8 +440,8 @@ body.locked{overflow:hidden}
         <div class="seg" id="tw"><b data-tw="0" class="on">全部</b><b data-tw="3">近3天</b><b data-tw="7">近7天</b></div>
         <div class="seg" id="tf"></div>
         <div class="seg" id="dq"></div>
-        <label class="sw"><input type="checkbox" id="onlyA"> 只看近3天</label>
-        <label class="sw"><input type="checkbox" id="onlyU"> 只看没做过</label>
+        <button class="btn" id="onlyA" data-on="0">只看近3天</button>
+        <button class="btn" id="onlyU" data-on="0">只看没做过</button>
         <span style="flex:1 1 auto"></span>
         <button class="btn" id="exp">导出 CSV</button>
         <button class="btn pri" id="allcopy">复制全部 CID</button>
@@ -476,7 +478,7 @@ body.locked{overflow:hidden}
       <div class="crew" id="spCrew"></div>
       <div class="tools">
         <div class="seg" id="spTier"></div>
-        <label class="sw"><input type="checkbox" id="spRecent"> 只看近 10 天（≥1000 的强制保留）</label>
+        <button class="btn" id="spRecent" data-on="0" title="不勾选时看全部天数；勾上只留近 10 天，≥1000 的强制保留">只看近 10 天</button>
         <span style="flex:1 1 auto"></span>
         <span class="chip" id="spHide"></span>
         <button class="btn" id="spRefresh">刷新消耗数据</button>
