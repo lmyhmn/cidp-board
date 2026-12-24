@@ -1083,10 +1083,21 @@ function showTab(v){
   window.scrollTo({top:0,behavior:'smooth'});
 }
 /* 魔剪剧单：同源 iframe，第一次点开才加载；每次切回来带上时间戳，保证看到的是最新那版 */
+function jdFit(f){
+  try{
+    var d=f.contentDocument; if(!d||!d.documentElement) return;
+    var h=d.documentElement.scrollHeight;
+    if(h>300) f.style.height=(h+6)+'px';
+  }catch(e){}
+}
 function loadJd(){
   var f=document.getElementById('jdFrame'); if(!f) return;
+  f.onload=function(){ jdFit(f); setTimeout(function(){ jdFit(f); },400); };
   f.src='./jd/?t='+Date.now();
 }
+window.addEventListener('resize',function(){
+  var f=document.getElementById('jdFrame'); if(f&&f.contentDocument) jdFit(f);
+});
 document.getElementById('tabs').addEventListener('click',function(ev){
   var b=ev.target.closest('b[data-v]'); if(!b) return;
   showTab(b.dataset.v);
