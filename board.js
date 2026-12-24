@@ -1086,8 +1086,6 @@ function showTab(v){
 function loadJd(){
   var f=document.getElementById('jdFrame'); if(!f) return;
   f.src='./jd/?t='+Date.now();
-  var at=document.getElementById('jdAt');
-  if(at&&!at.textContent.replace(/[—\s]/g,'')) at.textContent='最新一版';
 }
 document.getElementById('tabs').addEventListener('click',function(ev){
   var b=ev.target.closest('b[data-v]'); if(!b) return;
