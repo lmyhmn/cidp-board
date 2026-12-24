@@ -2,209 +2,170 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><title>魔剪剧单潜力看板 2026-12-24</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f5f7fb;color:#1c2536;font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif}
-.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
-h1{font-size:24px;margin:0 0 6px}
-.sub{color:#6b7787;font-size:13px;margin-bottom:20px}
-.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-.kpi{background:#fff;border-radius:14px;padding:16px 18px;box-shadow:0 2px 10px rgba(28,37,54,.06)}
-.kpi .t{font-size:12px;color:#6b7787} .kpi .v{font-size:26px;font-weight:700;margin-top:6px}
-.kpi .v small{font-size:13px;font-weight:500;color:#6b7787;margin-left:4px}
-.card{background:#fff;border-radius:14px;padding:18px 20px;box-shadow:0 2px 10px rgba(28,37,54,.06);margin-bottom:20px}
-.card h2{font-size:16px;margin:0 0 14px}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th{text-align:left;color:#6b7787;font-weight:600;padding:8px 6px;border-bottom:1px solid #e8ecf3;white-space:nowrap}
-td{padding:9px 6px;border-bottom:1px solid #f0f3f8;vertical-align:middle}
-td.num{text-align:center;font-variant-numeric:tabular-nums}
-td.name{font-weight:600}
-.up{color:#e5484d;font-weight:700} .down{color:#11a36b;font-weight:700} .flat{color:#9aa4b2}
-.tag.new{background:#eef3ff;color:#3b6fe0;border-radius:4px;padding:1px 5px;font-size:11px}
-.brow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13px}
-.bn{width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#3a4453}
-.bar{flex:1;background:#eff2f7;border-radius:5px;height:14px;overflow:hidden}
-.bar span{display:block;height:100%;border-radius:5px}
-.bv{width:76px;text-align:right;color:#4a5568;font-variant-numeric:tabular-nums}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-.foot{color:#98a2b3;font-size:12px;margin-top:8px}
+:root{
+  --bg:#05070d;--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.055);
+  --tx:#eaeffb;--tx2:#9aa8c4;--tx3:#5f6c88;
+  --cy:#22d3ee;--pu:#a78bfa;--gr:#34d399;--am:#fbbf24;--rd:#fb7185;--bl:#60a5fa;--lm:#a3e635;
+}
+html,body{margin:0}
+body{background:var(--bg);color:var(--tx);padding:2px 4px 34px;
+  font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased}
+.wrap{max-width:1440px;margin:0 auto}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.pill{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 10px;border-radius:999px;
+  font-size:11.5px;color:var(--tx2);background:rgba(255,255,255,.05);border:1px solid var(--line2);
+  font-variant-numeric:tabular-nums}
+.pill b{color:#e6f7ff;font-weight:600}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 18px}
+.kpi{position:relative;overflow:hidden;border:1px solid var(--line2);border-radius:12px;padding:8px 11px 9px;
+  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.014));
+  transition:border-color .2s,transform .2s,box-shadow .2s}
+.kpi:hover{border-color:var(--c,var(--cy));transform:translateY(-2px);box-shadow:0 14px 30px -22px var(--c,var(--cy))}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--c,var(--cy));opacity:.9}
+.kpi::after{content:"";position:absolute;right:-30px;top:-30px;width:80px;height:80px;border-radius:50%;
+  background:var(--c,var(--cy));opacity:.10;filter:blur(18px)}
+.kpi .k{font-size:11px;color:var(--tx3);letter-spacing:.3px}
+.kpi .v{font-size:22px;font-weight:700;line-height:1.28;font-variant-numeric:tabular-nums;color:#f6f9ff;
+  display:flex;align-items:baseline;gap:4px}
+.kpi .v small{font-size:11px;font-weight:500;color:var(--tx3)}
+.kpi .v.nm{display:block;font-size:15px;line-height:1.5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blk{margin:0 0 18px}
+.h2{display:flex;align-items:center;gap:9px;margin:0 0 10px;font-size:14.5px;font-weight:600;color:#f4f7fd}
+.h2::before{content:"";width:3px;height:15px;border-radius:2px;background:linear-gradient(180deg,#22d3ee,#a78bfa)}
+.h2 em{font-style:normal;font-size:11px;font-weight:600;color:#c7d2e8;background:rgba(255,255,255,.08);
+  border:1px solid var(--line2);border-radius:999px;padding:0 8px;line-height:18px;font-variant-numeric:tabular-nums}
+.h2 .live{margin-left:auto;font-size:11px;color:var(--tx3);display:flex;align-items:center;gap:5px}
+.h2 .live i{width:6px;height:6px;border-radius:50%;background:#34d399;box-shadow:0 0 8px #34d399}
+.tbwrap{border:1px solid var(--line);border-radius:13px;overflow:auto;background:rgba(255,255,255,.022)}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+th,td{padding:8px 10px;text-align:left;white-space:nowrap}
+thead th{position:sticky;top:0;z-index:5;font-size:11.5px;color:var(--tx3);font-weight:600;
+  background:rgba(13,17,27,.97);border-bottom:1px solid var(--line);backdrop-filter:blur(6px)}
+td{border-bottom:1px solid var(--line2)}
+tbody tr:hover td{background:rgba(34,211,238,.055)}
+td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx2)}
+td.name{white-space:normal;min-width:200px;max-width:360px;color:#eef3fb;font-weight:500;line-height:1.45}
+td.big{font-variant-numeric:tabular-nums;color:#eef3fb}
+td.venue{color:var(--tx2);font-size:11.5px}
+td.sc{font-variant-numeric:tabular-nums;color:#7dd3fc;font-weight:600}
+.tag{display:inline-block;font-size:10.5px;font-weight:600;padding:0 6px;line-height:18px;border-radius:5px;
+  border:1px solid transparent;font-variant-numeric:tabular-nums}
+.tag.up{background:rgba(52,211,153,.15);color:#6ee7b7;border-color:rgba(52,211,153,.28)}
+.tag.down{background:rgba(251,113,133,.15);color:#fda4af;border-color:rgba(251,113,133,.3)}
+.tag.flat{background:rgba(148,163,184,.12);color:#a8b4cc;border-color:rgba(148,163,184,.22)}
+.tag.new{background:rgba(34,211,238,.15);color:#7dd3fc;border-color:rgba(34,211,238,.3)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.brow{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:12.5px}
+.bn{width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--tx2)}
+.bar{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.07);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:6px}
+.bv{width:64px;text-align:right;color:#eef3fb;font-variant-numeric:tabular-nums}
+.foot{font-size:11.5px;color:var(--tx3);margin:10px 0 0 12px;line-height:1.7}
+@media(max-width:820px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:1fr}.bn{width:130px}}
 </style></head><body><div class="wrap">
-<h1>魔剪剧单 · 潜力看板</h1>
-<div class="sub">统计日 2026-12-24 ｜ 最新快照 15:11:05 ｜ 今日快照 4 份：12:14 · 13:15 · 14:45 · 15:11 ｜ 排名=抖音播放量降序</div>
+<div class="meta">
+  <span class="pill">统计日 <b>2026-12-24</b></span>
+  <span class="pill">最新快照 <b>15:11:05</b></span>
+  <span class="pill">今日 <b>4</b> 份 · 12:14 · 13:15 · 14:45 · 15:11</span>
+  <span class="pill">排名口径 <b>抖音播放量降序</b></span>
+</div>
 <div class="kpis">
-  <div class="kpi"><div class="t">剧单剧目</div><div class="v">50<small>部</small></div></div>
-  <div class="kpi"><div class="t">较上一份新增</div><div class="v">1<small>部</small></div></div>
-  <div class="kpi"><div class="t">名次上升剧目</div><div class="v">7<small>部</small></div></div>
-  <div class="kpi"><div class="t">名次上升第一</div><div class="v" style="font-size:17px">黑蛇忘恩 ▲13</div></div>
+  <div class="kpi" style="--c:var(--cy)"><div class="k">剧单剧目</div><div class="v">50<small>部</small></div></div>
+  <div class="kpi" style="--c:var(--gr)"><div class="k">较上一份新增</div><div class="v">1<small>部</small></div></div>
+  <div class="kpi" style="--c:var(--am)"><div class="k">名次上升</div><div class="v">7<small>部</small></div></div>
+  <div class="kpi" style="--c:var(--bl)"><div class="k">名次上升第一</div><div class="v nm">黑蛇忘恩 ▲13</div></div>
 </div>
-<div class="card"><h2>潜力 TOP10（综合名次跃升 · 起量速度 · 体量 · 剧场实力）</h2>
-<table><thead><tr><th>潜力<br>序</th><th>剧单<br>排名</th><th>较上一份</th><th>剧名</th><th>播放量</th><th>较上一份增速</th><th>开播均速</th><th>题材</th><th>剧场号</th><th>潜力分</th></tr></thead>
+<div class="blk">
+<div class="h2">潜力 TOP20<em>50 部在投</em>
+  <span class="live"><i></i>综合名次跃升 · 起量速度 · 体量 · 剧场实力</span></div>
+<div class="tbwrap"><table><thead><tr><th>潜力序</th><th>排名</th><th>较上一份</th><th>剧名</th><th>播放量</th><th>较上一份增速</th><th>开播均速</th><th>题材</th><th>剧场号</th><th>潜力分</th></tr></thead>
 <tbody><tr>
-<td class="num">1</td><td class="num">1</td><td class="num"><span class="flat">—</span></td>
-<td class="name">将门弓起，护我掌上明珠</td><td>632.4万</td><td>465.7万/h</td>
-<td>83.6万/h</td><td>仿真人·古代·重生,家庭伦理,女性成长</td>
-<td>桃夭爱漫剧</td><td class="num">58</td></tr><tr>
-<td class="num">2</td><td class="num">27</td><td class="num"><span class="up">▲13</span></td>
-<td class="name">黑蛇忘恩</td><td>8.2万</td><td>6.0万/h</td>
-<td>1.4万/h</td><td>仿真人·架空·奇幻脑洞</td>
-<td>老槐树故事会</td><td class="num">42</td></tr><tr>
-<td class="num">3</td><td class="num">24</td><td class="num"><span class="up">▲2</span></td>
-<td class="name">一生守善良，终换温柔以待</td><td>8.3万</td><td>1.6万/h</td>
-<td>1.5万/h</td><td>仿真人·现代·逆袭,都市爱情,家庭伦理</td>
-<td>花漾动漫团</td><td class="num">29</td></tr><tr>
-<td class="num">4</td><td class="num">29</td><td class="num"><span class="up">▲3</span></td>
-<td class="name">懂事二十年，我终于学会爱自己</td><td>7.8万</td><td>2.2万/h</td>
-<td>1.0万/h</td><td>仿真人·现代·家庭伦理,女性成长</td>
-<td>小狐狸剧场</td><td class="num">28</td></tr><tr>
-<td class="num">5</td><td class="num">14</td><td class="num"><span class="up">▲4</span></td>
-<td class="name">来自古代的她第一季</td><td>14.3万</td><td>8.8万/h</td>
-<td>1.7万/h</td><td>仿真人·年代·年代爱情,家庭伦理,亲情</td>
-<td>下饭菜菜漫剧</td><td class="num">26</td></tr><tr>
-<td class="num">6</td><td class="num">40</td><td class="num"><span class="up">▲4</span></td>
-<td class="name">岁月向晴</td><td>6.4万</td><td>2.2万/h</td>
-<td>7510/h</td><td>仿真人·现代·女性成长</td>
-<td>辞玥漫剧</td><td class="num">26</td></tr><tr>
-<td class="num">7</td><td class="num">16</td><td class="num"><span class="up">▲1</span></td>
-<td class="name">他奔赴前程，我收回成全</td><td>13.6万</td><td>4.3万/h</td>
-<td>2.4万/h</td><td>仿真人·现代·逆袭,女性成长,种田经营</td>
-<td>轻甜漫剧社</td><td class="num">25</td></tr><tr>
-<td class="num">8</td><td class="num">2</td><td class="num"><span class="flat">—</span></td>
-<td class="name">免费的年会，一桌的人情</td><td>327.1万</td><td>89.0万/h</td>
-<td>31.0万/h</td><td>仿真人·现代·种田经营</td>
-<td>小升动漫</td><td class="num">21</td></tr><tr>
-<td class="num">9</td><td class="num">43</td><td class="num"><span class="down">▼5</span></td>
-<td class="name">心存分寸，院落自有清风</td><td>6.2万</td><td>7375/h</td>
-<td>8185/h</td><td>仿真人·年代·家庭伦理,亲情</td>
-<td>快看短剧</td><td class="num">15</td></tr><tr>
-<td class="num">10</td><td class="num">4</td><td class="num"><span class="flat">—</span></td>
-<td class="name">八零暖婚：先生请多指教第四季</td><td>86.1万</td><td>10.8万/h</td>
-<td>5.6万/h</td><td>仿真人·年代·年代爱情,亲情</td>
-<td>造梦漫剧剧场</td><td class="num">14</td></tr><tr>
-<td class="num">11</td><td class="num">3</td><td class="num"><span class="flat">—</span></td>
-<td class="name">六零小福星第七季</td><td>122.8万</td><td>15.5万/h</td>
-<td>8.0万/h</td><td>仿真人·年代·亲情,种田经营</td>
-<td>微镜剧场</td><td class="num">14</td></tr><tr>
-<td class="num">12</td><td class="num">5</td><td class="num"><span class="flat">—</span></td>
-<td class="name">先生，条款作废了</td><td>57.1万</td><td>12.3万/h</td>
-<td>3.7万/h</td><td>3D动态漫·现代·都市爱情</td>
-<td>下饭菜说漫</td><td class="num">13</td></tr><tr>
-<td class="num">13</td><td class="num">11</td><td class="num"><span class="flat">—</span></td>
-<td class="name">渔村萌宝之鱼虾满筐</td><td>18.9万</td><td>2.0万/h</td>
-<td>1.2万/h</td><td>仿真人·现代·家庭伦理,奇幻脑洞,种田经营</td>
-<td>潮汐互娱-爽剧社</td><td class="num">13</td></tr><tr>
-<td class="num">14</td><td class="num">21</td><td class="num"><span class="up">▲1</span></td>
-<td class="name">尘香难挽第二季</td><td>9.5万</td><td>3.2万/h</td>
-<td>1.7万/h</td><td>3D动态漫·古代·宫斗宅斗,古风爱情,古风权谋</td>
-<td>花夕</td><td class="num">12</td></tr><tr>
-<td class="num">15</td><td class="num">6</td><td class="num"><span class="flat">—</span></td>
-<td class="name">十二载梦醒，管教我家叛逆少年第二季</td><td>45.3万</td><td>5.0万/h</td>
-<td>2.9万/h</td><td>仿真人·现代·逆袭,都市爱情,豪门恩怨</td>
-<td>动个画剧场</td><td class="num">11</td></tr><tr>
-<td class="num">16</td><td class="num">9</td><td class="num"><span class="flat">—</span></td>
-<td class="name">七二年代：靠自己把日子过好</td><td>24.4万</td><td>3.6万/h</td>
-<td>1.6万/h</td><td>仿真人·年代·重生,家庭伦理,强者回归</td>
-<td>云见隅剧场</td><td class="num">10</td></tr><tr>
-<td class="num">17</td><td class="num">8</td><td class="num"><span class="flat">—</span></td>
-<td class="name">七二带弟下乡雪猎成王第二季</td><td>29.5万</td><td>4.1万/h</td>
-<td>3.4万/h</td><td>仿真人·年代·种田经营</td>
-<td>长乐ai剧场</td><td class="num">9</td></tr><tr>
-<td class="num">18</td><td class="num">30</td><td class="num"><span class="down">▼3</span></td>
-<td class="name">东北小伙闯渔村</td><td>7.5万</td><td>8428/h</td>
-<td>7283/h</td><td>仿真人·现代·种田经营</td>
-<td>王不留行</td><td class="num">9</td></tr><tr>
-<td class="num">19</td><td class="num">10</td><td class="num"><span class="flat">—</span></td>
-<td class="name">裕民巷的红玫瑰第二季</td><td>22.2万</td><td>5.8万/h</td>
-<td>2.9万/h</td><td>仿真人·年代·年代爱情</td>
-<td>云知意</td><td class="num">9</td></tr><tr>
-<td class="num">20</td><td class="num">19</td><td class="num"><span class="flat">—</span></td>
-<td class="name">漂亮小白花，偏有大出息</td><td>11.2万</td><td>2.4万/h</td>
-<td>1.1万/h</td><td>仿真人·现代·逆袭,都市爱情,种田经营</td>
-<td>追光电影</td><td class="num">9</td></tr></tbody></table>
-<div class="foot">名次以「上一份快照」为唯一基线（间隔 0.4 小时），不按当天首份计算；较上一份增速=两份快照播放量增量/间隔小时；开播均速=抖音播放量/付费投放至今小时。</div></div>
+<td class="num" style="color:var(--tx3)">1</td><td class="num">1</td><td><span class="tag flat">—</span></td>
+<td class="name">将门弓起，护我掌上明珠</td><td class="big">632.4万</td><td class="num">465.7万/h</td>
+<td class="num">83.1万/h</td><td class="venue">仿真人·古代·重生,家庭伦理,女性成长</td>
+<td class="venue">桃夭爱漫剧</td><td class="sc">58</td></tr><tr>
+<td class="num" style="color:var(--tx3)">2</td><td class="num">27</td><td><span class="tag up">▲13</span></td>
+<td class="name">黑蛇忘恩</td><td class="big">8.2万</td><td class="num">6.0万/h</td>
+<td class="num">1.4万/h</td><td class="venue">仿真人·架空·奇幻脑洞</td>
+<td class="venue">老槐树故事会</td><td class="sc">42</td></tr><tr>
+<td class="num" style="color:var(--tx3)">3</td><td class="num">24</td><td><span class="tag up">▲2</span></td>
+<td class="name">一生守善良，终换温柔以待</td><td class="big">8.3万</td><td class="num">1.6万/h</td>
+<td class="num">1.5万/h</td><td class="venue">仿真人·现代·逆袭,都市爱情,家庭伦理</td>
+<td class="venue">花漾动漫团</td><td class="sc">29</td></tr><tr>
+<td class="num" style="color:var(--tx3)">4</td><td class="num">29</td><td><span class="tag up">▲3</span></td>
+<td class="name">懂事二十年，我终于学会爱自己</td><td class="big">7.8万</td><td class="num">2.2万/h</td>
+<td class="num">1.0万/h</td><td class="venue">仿真人·现代·家庭伦理,女性成长</td>
+<td class="venue">小狐狸剧场</td><td class="sc">28</td></tr><tr>
+<td class="num" style="color:var(--tx3)">5</td><td class="num">14</td><td><span class="tag up">▲4</span></td>
+<td class="name">来自古代的她第一季</td><td class="big">14.3万</td><td class="num">8.8万/h</td>
+<td class="num">1.7万/h</td><td class="venue">仿真人·年代·年代爱情,家庭伦理,亲情</td>
+<td class="venue">下饭菜菜漫剧</td><td class="sc">26</td></tr><tr>
+<td class="num" style="color:var(--tx3)">6</td><td class="num">40</td><td><span class="tag up">▲4</span></td>
+<td class="name">岁月向晴</td><td class="big">6.4万</td><td class="num">2.2万/h</td>
+<td class="num">7466/h</td><td class="venue">仿真人·现代·女性成长</td>
+<td class="venue">辞玥漫剧</td><td class="sc">26</td></tr><tr>
+<td class="num" style="color:var(--tx3)">7</td><td class="num">16</td><td><span class="tag up">▲1</span></td>
+<td class="name">他奔赴前程，我收回成全</td><td class="big">13.6万</td><td class="num">4.3万/h</td>
+<td class="num">2.4万/h</td><td class="venue">仿真人·现代·逆袭,女性成长,种田经营</td>
+<td class="venue">轻甜漫剧社</td><td class="sc">25</td></tr><tr>
+<td class="num" style="color:var(--tx3)">8</td><td class="num">2</td><td><span class="tag flat">—</span></td>
+<td class="name">免费的年会，一桌的人情</td><td class="big">327.1万</td><td class="num">89.0万/h</td>
+<td class="num">30.8万/h</td><td class="venue">仿真人·现代·种田经营</td>
+<td class="venue">小升动漫</td><td class="sc">21</td></tr><tr>
+<td class="num" style="color:var(--tx3)">9</td><td class="num">43</td><td><span class="tag down">▼5</span></td>
+<td class="name">心存分寸，院落自有清风</td><td class="big">6.2万</td><td class="num">7375/h</td>
+<td class="num">8131/h</td><td class="venue">仿真人·年代·家庭伦理,亲情</td>
+<td class="venue">快看短剧</td><td class="sc">15</td></tr><tr>
+<td class="num" style="color:var(--tx3)">10</td><td class="num">4</td><td><span class="tag flat">—</span></td>
+<td class="name">八零暖婚：先生请多指教第四季</td><td class="big">86.1万</td><td class="num">10.8万/h</td>
+<td class="num">5.6万/h</td><td class="venue">仿真人·年代·年代爱情,亲情</td>
+<td class="venue">造梦漫剧剧场</td><td class="sc">14</td></tr><tr>
+<td class="num" style="color:var(--tx3)">11</td><td class="num">3</td><td><span class="tag flat">—</span></td>
+<td class="name">六零小福星第七季</td><td class="big">122.8万</td><td class="num">15.5万/h</td>
+<td class="num">7.9万/h</td><td class="venue">仿真人·年代·亲情,种田经营</td>
+<td class="venue">微镜剧场</td><td class="sc">14</td></tr><tr>
+<td class="num" style="color:var(--tx3)">12</td><td class="num">5</td><td><span class="tag flat">—</span></td>
+<td class="name">先生，条款作废了</td><td class="big">57.1万</td><td class="num">12.3万/h</td>
+<td class="num">3.7万/h</td><td class="venue">3D动态漫·现代·都市爱情</td>
+<td class="venue">下饭菜说漫</td><td class="sc">13</td></tr><tr>
+<td class="num" style="color:var(--tx3)">13</td><td class="num">11</td><td><span class="tag flat">—</span></td>
+<td class="name">渔村萌宝之鱼虾满筐</td><td class="big">18.9万</td><td class="num">2.0万/h</td>
+<td class="num">1.2万/h</td><td class="venue">仿真人·现代·家庭伦理,奇幻脑洞,种田经营</td>
+<td class="venue">潮汐互娱-爽剧社</td><td class="sc">13</td></tr><tr>
+<td class="num" style="color:var(--tx3)">14</td><td class="num">21</td><td><span class="tag up">▲1</span></td>
+<td class="name">尘香难挽第二季</td><td class="big">9.5万</td><td class="num">3.2万/h</td>
+<td class="num">1.7万/h</td><td class="venue">3D动态漫·古代·宫斗宅斗,古风爱情,古风权谋</td>
+<td class="venue">花夕</td><td class="sc">12</td></tr><tr>
+<td class="num" style="color:var(--tx3)">15</td><td class="num">6</td><td><span class="tag flat">—</span></td>
+<td class="name">十二载梦醒，管教我家叛逆少年第二季</td><td class="big">45.3万</td><td class="num">5.0万/h</td>
+<td class="num">2.9万/h</td><td class="venue">仿真人·现代·逆袭,都市爱情,豪门恩怨</td>
+<td class="venue">动个画剧场</td><td class="sc">11</td></tr><tr>
+<td class="num" style="color:var(--tx3)">16</td><td class="num">9</td><td><span class="tag flat">—</span></td>
+<td class="name">七二年代：靠自己把日子过好</td><td class="big">24.4万</td><td class="num">3.6万/h</td>
+<td class="num">1.6万/h</td><td class="venue">仿真人·年代·重生,家庭伦理,强者回归</td>
+<td class="venue">云见隅剧场</td><td class="sc">10</td></tr><tr>
+<td class="num" style="color:var(--tx3)">17</td><td class="num">30</td><td><span class="tag down">▼3</span></td>
+<td class="name">东北小伙闯渔村</td><td class="big">7.5万</td><td class="num">8428/h</td>
+<td class="num">7247/h</td><td class="venue">仿真人·现代·种田经营</td>
+<td class="venue">王不留行</td><td class="sc">9</td></tr><tr>
+<td class="num" style="color:var(--tx3)">18</td><td class="num">8</td><td><span class="tag flat">—</span></td>
+<td class="name">七二带弟下乡雪猎成王第二季</td><td class="big">29.5万</td><td class="num">4.1万/h</td>
+<td class="num">3.4万/h</td><td class="venue">仿真人·年代·种田经营</td>
+<td class="venue">长乐ai剧场</td><td class="sc">9</td></tr><tr>
+<td class="num" style="color:var(--tx3)">19</td><td class="num">10</td><td><span class="tag flat">—</span></td>
+<td class="name">裕民巷的红玫瑰第二季</td><td class="big">22.2万</td><td class="num">5.8万/h</td>
+<td class="num">2.9万/h</td><td class="venue">仿真人·年代·年代爱情</td>
+<td class="venue">云知意</td><td class="sc">9</td></tr><tr>
+<td class="num" style="color:var(--tx3)">20</td><td class="num">19</td><td><span class="tag flat">—</span></td>
+<td class="name">漂亮小白花，偏有大出息</td><td class="big">11.2万</td><td class="num">2.4万/h</td>
+<td class="num">1.1万/h</td><td class="venue">仿真人·现代·逆袭,都市爱情,种田经营</td>
+<td class="venue">追光电影</td><td class="sc">9</td></tr></tbody></table></div>
+<div class="foot">名次以「上一份快照」为唯一基线（间隔 0.4 小时），不按当天首份计算；较上一份增速=两份快照播放量增量/间隔小时；开播均速=抖音播放量/付费投放至今小时。</div>
+</div>
 <div class="grid2">
-<div class="card"><h2>播放量 TOP10</h2><div class="brow"><span class="bn">将门弓起，护我掌上明珠</span><div class="bar"><span style="width:100.0%;background:#4f8cff"></span></div><span class="bv">632.4万</span></div><div class="brow"><span class="bn">黑蛇忘恩</span><div class="bar"><span style="width:2.0%;background:#4f8cff"></span></div><span class="bv">8.2万</span></div><div class="brow"><span class="bn">一生守善良，终换温柔以待</span><div class="bar"><span style="width:2.0%;background:#4f8cff"></span></div><span class="bv">8.3万</span></div><div class="brow"><span class="bn">懂事二十年，我终于学会爱自己</span><div class="bar"><span style="width:2.0%;background:#4f8cff"></span></div><span class="bv">7.8万</span></div><div class="brow"><span class="bn">来自古代的她第一季</span><div class="bar"><span style="width:2.3%;background:#4f8cff"></span></div><span class="bv">14.3万</span></div><div class="brow"><span class="bn">岁月向晴</span><div class="bar"><span style="width:2.0%;background:#4f8cff"></span></div><span class="bv">6.4万</span></div><div class="brow"><span class="bn">他奔赴前程，我收回成全</span><div class="bar"><span style="width:2.2%;background:#4f8cff"></span></div><span class="bv">13.6万</span></div><div class="brow"><span class="bn">免费的年会，一桌的人情</span><div class="bar"><span style="width:51.7%;background:#4f8cff"></span></div><span class="bv">327.1万</span></div><div class="brow"><span class="bn">心存分寸，院落自有清风</span><div class="bar"><span style="width:2.0%;background:#4f8cff"></span></div><span class="bv">6.2万</span></div><div class="brow"><span class="bn">八零暖婚：先生请多指教第四季</span><div class="bar"><span style="width:13.6%;background:#4f8cff"></span></div><span class="bv">86.1万</span></div></div>
-<div class="card"><h2>题材分布（TOP8）</h2><div class="brow"><span class="bn">种田经营</span><div class="bar"><span style="width:100.0%;background:#25c2a0"></span></div><span class="bv">15</span></div><div class="brow"><span class="bn">家庭伦理</span><div class="bar"><span style="width:73.3%;background:#25c2a0"></span></div><span class="bv">11</span></div><div class="brow"><span class="bn">逆袭</span><div class="bar"><span style="width:73.3%;background:#25c2a0"></span></div><span class="bv">11</span></div><div class="brow"><span class="bn">奇幻脑洞</span><div class="bar"><span style="width:60.0%;background:#25c2a0"></span></div><span class="bv">9</span></div><div class="brow"><span class="bn">女性成长</span><div class="bar"><span style="width:46.7%;background:#25c2a0"></span></div><span class="bv">7</span></div><div class="brow"><span class="bn">都市爱情</span><div class="bar"><span style="width:46.7%;background:#25c2a0"></span></div><span class="bv">7</span></div><div class="brow"><span class="bn">亲情</span><div class="bar"><span style="width:46.7%;background:#25c2a0"></span></div><span class="bv">7</span></div><div class="brow"><span class="bn">强者回归</span><div class="bar"><span style="width:40.0%;background:#25c2a0"></span></div><span class="bv">6</span></div></div>
+<div class="blk"><div class="h2">播放量 TOP10<em>抖音</em></div><div class="brow"><span class="bn">将门弓起，护我掌上明珠</span><div class="bar"><span style="width:100.0%;background:#22d3ee"></span></div><span class="bv">632.4万</span></div><div class="brow"><span class="bn">黑蛇忘恩</span><div class="bar"><span style="width:2.0%;background:#22d3ee"></span></div><span class="bv">8.2万</span></div><div class="brow"><span class="bn">一生守善良，终换温柔以待</span><div class="bar"><span style="width:2.0%;background:#22d3ee"></span></div><span class="bv">8.3万</span></div><div class="brow"><span class="bn">懂事二十年，我终于学会爱自己</span><div class="bar"><span style="width:2.0%;background:#22d3ee"></span></div><span class="bv">7.8万</span></div><div class="brow"><span class="bn">来自古代的她第一季</span><div class="bar"><span style="width:2.3%;background:#22d3ee"></span></div><span class="bv">14.3万</span></div><div class="brow"><span class="bn">岁月向晴</span><div class="bar"><span style="width:2.0%;background:#22d3ee"></span></div><span class="bv">6.4万</span></div><div class="brow"><span class="bn">他奔赴前程，我收回成全</span><div class="bar"><span style="width:2.2%;background:#22d3ee"></span></div><span class="bv">13.6万</span></div><div class="brow"><span class="bn">免费的年会，一桌的人情</span><div class="bar"><span style="width:51.7%;background:#22d3ee"></span></div><span class="bv">327.1万</span></div><div class="brow"><span class="bn">心存分寸，院落自有清风</span><div class="bar"><span style="width:2.0%;background:#22d3ee"></span></div><span class="bv">6.2万</span></div><div class="brow"><span class="bn">八零暖婚：先生请多指教第四季</span><div class="bar"><span style="width:13.6%;background:#22d3ee"></span></div><span class="bv">86.1万</span></div></div>
+<div class="blk"><div class="h2">题材分布<em>TOP8</em></div><div class="brow"><span class="bn">种田经营</span><div class="bar"><span style="width:100.0%;background:#25c2a0"></span></div><span class="bv">15</span></div><div class="brow"><span class="bn">家庭伦理</span><div class="bar"><span style="width:73.3%;background:#25c2a0"></span></div><span class="bv">11</span></div><div class="brow"><span class="bn">逆袭</span><div class="bar"><span style="width:73.3%;background:#25c2a0"></span></div><span class="bv">11</span></div><div class="brow"><span class="bn">奇幻脑洞</span><div class="bar"><span style="width:60.0%;background:#25c2a0"></span></div><span class="bv">9</span></div><div class="brow"><span class="bn">女性成长</span><div class="bar"><span style="width:46.7%;background:#25c2a0"></span></div><span class="bv">7</span></div><div class="brow"><span class="bn">都市爱情</span><div class="bar"><span style="width:46.7%;background:#25c2a0"></span></div><span class="bv">7</span></div><div class="brow"><span class="bn">亲情</span><div class="bar"><span style="width:46.7%;background:#25c2a0"></span></div><span class="bv">7</span></div><div class="brow"><span class="bn">强者回归</span><div class="bar"><span style="width:40.0%;background:#25c2a0"></span></div><span class="bv">6</span></div></div>
 </div>
-<div class="card"><h2>名次变化明细（TOP20）</h2>
-<table><thead><tr><th>潜力序</th><th>排名</th><th>较上一份</th><th>剧名</th><th>播放量</th><th>较上一份增速</th><th>开播均速</th><th>题材</th><th>剧场号</th><th>潜力分</th></tr></thead>
-<tbody><tr>
-<td class="num">1</td><td class="num">1</td><td class="num"><span class="flat">—</span></td>
-<td class="name">将门弓起，护我掌上明珠</td><td>632.4万</td><td>465.7万/h</td>
-<td>83.6万/h</td><td>仿真人·古代·重生,家庭伦理,女性成长</td>
-<td>桃夭爱漫剧</td><td class="num">58</td></tr><tr>
-<td class="num">2</td><td class="num">27</td><td class="num"><span class="up">▲13</span></td>
-<td class="name">黑蛇忘恩</td><td>8.2万</td><td>6.0万/h</td>
-<td>1.4万/h</td><td>仿真人·架空·奇幻脑洞</td>
-<td>老槐树故事会</td><td class="num">42</td></tr><tr>
-<td class="num">3</td><td class="num">24</td><td class="num"><span class="up">▲2</span></td>
-<td class="name">一生守善良，终换温柔以待</td><td>8.3万</td><td>1.6万/h</td>
-<td>1.5万/h</td><td>仿真人·现代·逆袭,都市爱情,家庭伦理</td>
-<td>花漾动漫团</td><td class="num">29</td></tr><tr>
-<td class="num">4</td><td class="num">29</td><td class="num"><span class="up">▲3</span></td>
-<td class="name">懂事二十年，我终于学会爱自己</td><td>7.8万</td><td>2.2万/h</td>
-<td>1.0万/h</td><td>仿真人·现代·家庭伦理,女性成长</td>
-<td>小狐狸剧场</td><td class="num">28</td></tr><tr>
-<td class="num">5</td><td class="num">14</td><td class="num"><span class="up">▲4</span></td>
-<td class="name">来自古代的她第一季</td><td>14.3万</td><td>8.8万/h</td>
-<td>1.7万/h</td><td>仿真人·年代·年代爱情,家庭伦理,亲情</td>
-<td>下饭菜菜漫剧</td><td class="num">26</td></tr><tr>
-<td class="num">6</td><td class="num">40</td><td class="num"><span class="up">▲4</span></td>
-<td class="name">岁月向晴</td><td>6.4万</td><td>2.2万/h</td>
-<td>7510/h</td><td>仿真人·现代·女性成长</td>
-<td>辞玥漫剧</td><td class="num">26</td></tr><tr>
-<td class="num">7</td><td class="num">16</td><td class="num"><span class="up">▲1</span></td>
-<td class="name">他奔赴前程，我收回成全</td><td>13.6万</td><td>4.3万/h</td>
-<td>2.4万/h</td><td>仿真人·现代·逆袭,女性成长,种田经营</td>
-<td>轻甜漫剧社</td><td class="num">25</td></tr><tr>
-<td class="num">8</td><td class="num">2</td><td class="num"><span class="flat">—</span></td>
-<td class="name">免费的年会，一桌的人情</td><td>327.1万</td><td>89.0万/h</td>
-<td>31.0万/h</td><td>仿真人·现代·种田经营</td>
-<td>小升动漫</td><td class="num">21</td></tr><tr>
-<td class="num">9</td><td class="num">43</td><td class="num"><span class="down">▼5</span></td>
-<td class="name">心存分寸，院落自有清风</td><td>6.2万</td><td>7375/h</td>
-<td>8185/h</td><td>仿真人·年代·家庭伦理,亲情</td>
-<td>快看短剧</td><td class="num">15</td></tr><tr>
-<td class="num">10</td><td class="num">4</td><td class="num"><span class="flat">—</span></td>
-<td class="name">八零暖婚：先生请多指教第四季</td><td>86.1万</td><td>10.8万/h</td>
-<td>5.6万/h</td><td>仿真人·年代·年代爱情,亲情</td>
-<td>造梦漫剧剧场</td><td class="num">14</td></tr><tr>
-<td class="num">11</td><td class="num">3</td><td class="num"><span class="flat">—</span></td>
-<td class="name">六零小福星第七季</td><td>122.8万</td><td>15.5万/h</td>
-<td>8.0万/h</td><td>仿真人·年代·亲情,种田经营</td>
-<td>微镜剧场</td><td class="num">14</td></tr><tr>
-<td class="num">12</td><td class="num">5</td><td class="num"><span class="flat">—</span></td>
-<td class="name">先生，条款作废了</td><td>57.1万</td><td>12.3万/h</td>
-<td>3.7万/h</td><td>3D动态漫·现代·都市爱情</td>
-<td>下饭菜说漫</td><td class="num">13</td></tr><tr>
-<td class="num">13</td><td class="num">11</td><td class="num"><span class="flat">—</span></td>
-<td class="name">渔村萌宝之鱼虾满筐</td><td>18.9万</td><td>2.0万/h</td>
-<td>1.2万/h</td><td>仿真人·现代·家庭伦理,奇幻脑洞,种田经营</td>
-<td>潮汐互娱-爽剧社</td><td class="num">13</td></tr><tr>
-<td class="num">14</td><td class="num">21</td><td class="num"><span class="up">▲1</span></td>
-<td class="name">尘香难挽第二季</td><td>9.5万</td><td>3.2万/h</td>
-<td>1.7万/h</td><td>3D动态漫·古代·宫斗宅斗,古风爱情,古风权谋</td>
-<td>花夕</td><td class="num">12</td></tr><tr>
-<td class="num">15</td><td class="num">6</td><td class="num"><span class="flat">—</span></td>
-<td class="name">十二载梦醒，管教我家叛逆少年第二季</td><td>45.3万</td><td>5.0万/h</td>
-<td>2.9万/h</td><td>仿真人·现代·逆袭,都市爱情,豪门恩怨</td>
-<td>动个画剧场</td><td class="num">11</td></tr><tr>
-<td class="num">16</td><td class="num">9</td><td class="num"><span class="flat">—</span></td>
-<td class="name">七二年代：靠自己把日子过好</td><td>24.4万</td><td>3.6万/h</td>
-<td>1.6万/h</td><td>仿真人·年代·重生,家庭伦理,强者回归</td>
-<td>云见隅剧场</td><td class="num">10</td></tr><tr>
-<td class="num">17</td><td class="num">8</td><td class="num"><span class="flat">—</span></td>
-<td class="name">七二带弟下乡雪猎成王第二季</td><td>29.5万</td><td>4.1万/h</td>
-<td>3.4万/h</td><td>仿真人·年代·种田经营</td>
-<td>长乐ai剧场</td><td class="num">9</td></tr><tr>
-<td class="num">18</td><td class="num">30</td><td class="num"><span class="down">▼3</span></td>
-<td class="name">东北小伙闯渔村</td><td>7.5万</td><td>8428/h</td>
-<td>7283/h</td><td>仿真人·现代·种田经营</td>
-<td>王不留行</td><td class="num">9</td></tr><tr>
-<td class="num">19</td><td class="num">10</td><td class="num"><span class="flat">—</span></td>
-<td class="name">裕民巷的红玫瑰第二季</td><td>22.2万</td><td>5.8万/h</td>
-<td>2.9万/h</td><td>仿真人·年代·年代爱情</td>
-<td>云知意</td><td class="num">9</td></tr><tr>
-<td class="num">20</td><td class="num">19</td><td class="num"><span class="flat">—</span></td>
-<td class="name">漂亮小白花，偏有大出息</td><td>11.2万</td><td>2.4万/h</td>
-<td>1.1万/h</td><td>仿真人·现代·逆袭,都市爱情,种田经营</td>
-<td>追光电影</td><td class="num">9</td></tr></tbody></table></div>
-<div class="foot">数据源：F:\魔剪剧单（每份 选剧助手 导出 xlsx 视为一次快照，取当日最新一份与紧邻的上一份对比，间隔超过 2 小时不计算名次升降）</div>
+<div class="foot">数据源：F:\魔剪剧单 ｜ 每份「选剧助手」导出 xlsx 视为一次快照，取当日最新一份与紧邻的上一份对比，间隔超 2 小时不计算名次升降 ｜ 未发布/未投放的剧单列储备，不参与潜力排名</div>
 </div></body></html>
