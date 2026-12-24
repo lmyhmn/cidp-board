@@ -371,6 +371,7 @@ body.locked{overflow:hidden}
     <b data-v="gap">后期缺口<em id="tC">0</em></b>
     <b data-v="all">全量明细<em id="tT">0</em></b>
     <b data-v="spend">消耗<em id="tS">—</em></b>
+    <b data-v="jd">魔剪剧单</b>
   </div>
 
   <!-- 今日 -->
@@ -506,6 +507,17 @@ body.locked{overflow:hidden}
         <tbody id="spTb"></tbody>
       </table></div>
       <div id="spEmpty"></div>
+    </div>
+  </section>
+
+  <!-- 魔剪剧单：本地 jd_analyze.py 每 20 分钟生成，推到同仓库 jd/index.html，这里同源嵌进来 -->
+  <section class="view" id="v-jd">
+    <div class="blk" style="padding:0;overflow:hidden">
+      <div class="h2" style="padding:12px 14px 0">魔剪剧单潜力看板
+        <em id="jdAt">—</em>
+        <span class="live"><i></i>每 20 分钟自动更新一次</span>
+      </div>
+      <iframe id="jdFrame" title="魔剪剧单看板" style="display:block;width:100%;height:calc(100vh - 190px);min-height:640px;border:0;background:#0b1220"></iframe>
     </div>
   </section>
 

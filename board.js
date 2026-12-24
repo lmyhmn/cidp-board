@@ -1078,8 +1078,16 @@ function showTab(v){
   if(v==='spend') paintSpend();
   if(v==='all'){ paintTable(); paintDqSeg(); }
   if(v==='today') paintA();
+  if(v==='jd') loadJd();
   fadeIn('v-'+v);
   window.scrollTo({top:0,behavior:'smooth'});
+}
+/* 魔剪剧单：同源 iframe，第一次点开才加载；每次切回来带上时间戳，保证看到的是最新那版 */
+function loadJd(){
+  var f=document.getElementById('jdFrame'); if(!f) return;
+  f.src='./jd/?t='+Date.now();
+  var at=document.getElementById('jdAt');
+  if(at&&!at.textContent.replace(/[—\s]/g,'')) at.textContent='最新一版';
 }
 document.getElementById('tabs').addEventListener('click',function(ev){
   var b=ev.target.closest('b[data-v]'); if(!b) return;
