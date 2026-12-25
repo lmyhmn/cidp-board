@@ -59,7 +59,7 @@ function copy(v,tip){
     navigator.clipboard.writeText(v).then(function(){toast(msg);},legacy);
   } else { legacy(); }
 }
-function allCids(d){var o=[];[1000,500,300,100,50,10].forEach(function(k){o=o.concat(d.cids[k]||[]);});return o;}
+function allCids(d){var o=[];[1000,500,100,50,10].forEach(function(k){o=o.concat(d.cids[k]||[]);});return o;}
 /* 一切 id 都做成「点一下就复制」——bid、作品 id、CID 统一走这条 */
 function cpCode(v,cls){var s=String(v==null?'':v).trim(); if(!s) return '';
   return '<code class="cp'+(cls?(' '+cls):'')+'" title="点击复制" data-copy="'+esc(s)+'">'+esc(s)+'</code>';}
@@ -81,7 +81,7 @@ function idRow(d,showCopyAll){
     '</div>';
   return h;
 }
-function topTier(d){if(d.t1000)return 1000;if(d.t500)return 500;if(d.t300)return 300;if(d.t100)return 100;if(d.t50)return 50;if(d.t10)return 10;return 0;}
+function topTier(d){if(d.t1000)return 1000;if(d.t500)return 500;if(d.t100)return 100;if(d.t50)return 50;if(d.t10)return 10;return 0;}
 function tierTag(d){var t=topTier(d);return t?('≥'+t):'未验到';}
 function typeCls(t){return t==='仿真人'?'ai':(t==='动态漫'?'man':'unk');}
 function tierBar(d){
@@ -311,21 +311,19 @@ function paintDist(){
   }
   if(tt){
     var run=DATA.filter(function(d){return d.n>0;});
-    var b={'≥1000':0,'500–999':0,'300–499':0,'100–299':0,'50–99':0,'<50':0};
+    var b={'≥1000':0,'500–999':0,'100–499':0,'50–99':0,'<50':0};
     run.forEach(function(d){
       var t=topTier(d);
       if(t>=1000) b['≥1000']++;
       else if(t>=500) b['500–999']++;
-      else if(t>=300) b['300–499']++;
-      else if(t>=100) b['100–299']++;
+      else if(t>=100) b['100–499']++;
       else if(t>=50) b['50–99']++;
       else b['<50']++;
     });
     tt.innerHTML=distHtml([
       {label:'≥1000',n:b['≥1000'],c1:'#fb7185',c2:'#f43f5e'},
       {label:'500–999',n:b['500–999'],c1:'#fbbf24',c2:'#f59e0b'},
-      {label:'300–499',n:b['300–499'],c1:'#a3e635',c2:'#65a30d'},
-      {label:'100–299',n:b['100–299'],c1:'#22d3ee',c2:'#0ea5e9'},
+      {label:'100–499',n:b['100–499'],c1:'#22d3ee',c2:'#0ea5e9'},
       {label:'50–99',n:b['50–99'],c1:'#a78bfa',c2:'#8b5cf6'},
       {label:'<50',n:b['<50'],c1:'#94a3b8',c2:'#64748b'}
     ]);
@@ -647,7 +645,7 @@ function paintTable(){
       '<td class="r num">'+tierTag(d)+tierBar(d)+'</td>'+
       '<td>'+postCell(d)+'</td>'+
       '<td class="r num'+(d.t1000?' ton':'')+'">'+d.t1000+'</td>'+
-      '<td class="r num">'+d.t500+'</td><td class="r num">'+d.t300+'</td>'+
+      '<td class="r num">'+d.t500+'</td>'+
       '<td class="r num">'+d.t100+'</td>'+
       '<td class="r num">'+((d.cids[50]||[]).length?d.t50:'<span class="z">-</span>')+'</td>'+
       '<td class="r num">'+((d.cids[10]||[]).length?d.t10:'<span class="z">-</span>')+'</td></tr>';
@@ -672,14 +670,14 @@ function doneInfo(d){
 function detail(d){
   var dI=doneInfo(d);
   var rows='';
-  [1000,500,300,100,50,10].forEach(function(k){
+  [1000,500,100,50,10].forEach(function(k){
     var cs=d.cids[k]||[]; if(!cs.length) return;
     rows+='<div class="drow"><div class="k" style="color:#7dd3fc">≥'+k+'（'+cs.length+'）</div><div class="cs">'+
       cs.map(function(c){return '<code data-copy="'+c+'">'+c+'</code>';}).join('')+'</div></div>';
   });
   if(d.unv) rows+='<div class="drow"><div class="k" style="color:#b45309">未验到</div><div class="cs">'+
     '<span style="color:#b45309;font-size:11px">'+d.unv+' 条本轮没验到档位，下一轮重验</span></div></div>';
-  var btns=[1000,500,300,100,50,10].filter(function(k){return (d.cids[k]||[]).length;}).map(function(k){
+  var btns=[1000,500,100,50,10].filter(function(k){return (d.cids[k]||[]).length;}).map(function(k){
     var cs=d.cids[k]||[];
     return '<button class="btn" data-copy="'+cs.join(' ')+'">复制 ≥'+k+'（'+cs.length+'）</button>';
   }).join('');
@@ -1160,10 +1158,10 @@ document.getElementById('allcopy').addEventListener('click',function(){
   copy(v.join(' '),'已复制 '+a.length+' 部 / '+v.length+' 条 CID');
 });
 document.getElementById('exp').addEventListener('click',function(){
-  var rows=[['剧名','bid','作品id','上架','天数','体裁','做过','素材','最高档','>=1000','>=500','>=300','>=100','>=50','仅>=10','全部CID']];
+  var rows=[['剧名','bid','作品id','上架','天数','体裁','做过','素材','最高档','>=1000','>=500','>=100','>=50','仅>=10','全部CID']];
   filtered().forEach(function(d){
     rows.push([d.name,d.bid,d.aweme,d.online,(d.days==null?'':d.days),d.type,(staffOf(d).length||othersOf(d).length?'是':'否'),d.n,tierTag(d),
-      d.t1000,d.t500,d.t300,d.t100,d.t50,d.t10,allCids(d).join(' ')]);
+      d.t1000,d.t500,d.t100,d.t50,d.t10,allCids(d).join(' ')]);
   });
   var csv=rows.map(function(r){return r.map(function(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}).join(',');}).join('\n');
   var a=document.createElement('a');
