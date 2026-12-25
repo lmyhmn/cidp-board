@@ -654,11 +654,12 @@ body.locked{overflow:hidden}
     window.__DATA = p.data || [];
     window.__DM = meta.dm || {};
     window.__DMQ = meta.dmq || {};
+    window.__STOCK = meta.stock || {};
     window.__SNAP_STAMP = p.stamp || '';
     document.title = '素材总看板 ' + (p.stamp || '');
     var st = document.getElementById('stamp'); if (st) st.textContent = p.stamp || '—';
     var tot = document.getElementById('mTot'); if (tot) tot.textContent = (p.data || []).length;
-    if (!window.__DATA.length) { fail('这一轮快照是空的（0 部剧），先回脚本拉一轮再发布'); return; }
+    /* 0 部剧是正常状态（这一轮确实没拉到素材），不是错误：照常加载 board.js，由它画空态 */
     var s = document.createElement('script');
     /* 时间戳带 cache-buster：Pages 给静态文件 max-age=600，改完壳后旧 board.js 会被浏览器缓存 10 分钟 */
     s.src = './board.js?v=' + String(p.stamp || '0').replace(/[^0-9]/g, '') + '-' + Date.now();

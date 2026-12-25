@@ -655,7 +655,24 @@ function paintTable(){
   setTxt('cnt',a.length+' / '+DATA.length+' 部');
   setTxt('tT',DATA.length);
   var te=document.getElementById('tempty');
-  if(te) te.innerHTML=a.length?'':'<div class="empty" style="margin-top:10px">当前筛选条件下没有剧</div>';
+  if(te){
+    if(!DATA.length) te.innerHTML=emptyStockHtml();
+    else te.innerHTML=a.length?'':'<div class="empty" style="margin-top:10px">当前筛选条件下没有剧</div>';
+  }
+}
+/* 这一轮确实没拉到素材时的空态：说清「现在没有剧在跑」以及上次是什么时候拉到的 */
+function emptyStockHtml(){
+  var s=window.__STOCK||{}, t=Number(s.lastAt)||0, when='';
+  if(t){
+    var d=new Date(t), p=function(n){return String(n).padStart(2,'0');};
+    when=(' '+(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()));
+  }
+  return '<div class="empty" style="margin-top:18px;line-height:1.9">'+
+    '<b style="font-size:14px">这一轮没有拉到素材 · 现在没有剧在跑</b><br>'+
+    '看板只列「本轮真的拉到素材」的剧，所以这里是空的，不是出故障。<br>'+
+    (when?('<span style="opacity:.7">上次拉到素材：'+when+'</span>'):'')+
+    (s.g?('<br><span style="opacity:.55">库存里另有 '+s.g+' 部剧 / '+(s.n||0)+' 条历史素材，没有摆到看板上</span>'):'')+
+    '</div>';
 }
 /* 「做过没做过」以映射（组内表）为准，采集自带的 done 只当补充 —— 否则会出现
    表格行里写着栾家林、点开详情却说「没做过」的矛盾 */
