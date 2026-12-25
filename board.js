@@ -189,7 +189,7 @@ function cardHtml(d){
   if(d.days!=null&&d.days>=0&&d.days<=3) tags+='<span class="tag new">新上架 '+d.days+' 天</span>';
   else if(d.days!=null&&d.days>=0) tags+='<span class="tag">'+d.days+' 天前</span>';
   tags+='<span class="tag tier">'+tierTag(d)+'</span>';
-  return '<div class="cd"><div class="cdt">'+esc(d.name||'（未命名）')+'</div>'+
+  return '<div class="cd"><div class="cdt" data-nm="'+esc(d.name||'')+'" title="点一下复制剧名">'+esc(d.name||'（未命名）')+'</div>'+
     '<div class="tags">'+tags+'</div>'+
     '<div class="info"><span>素材 <b>'+d.n+'</b> 条</span><span>上架 <b>'+(d.online||'未知')+'</b></span>'+
     (d.unv?('<span style="color:#b45309">未验 '+d.unv+'</span>'):'')+'</div>'+
@@ -205,7 +205,7 @@ function cardPrio(d,rank){
                      :(COV_FROM&&d.online&&String(d.online)<COV_FROM?('<span style="color:#fbbf24">上线早于表起始</span>')
                      :'<span style="color:#fda4af">表里查无此剧</span>'));
   return '<div class="cd"><div class="rank">'+rank+'</div>'+
-    '<div class="cdt">'+esc(d.name||'（未命名）')+'</div>'+
+    '<div class="cdt" data-nm="'+esc(d.name||'')+'" title="点一下复制剧名">'+esc(d.name||'（未命名）')+'</div>'+
     '<div class="tags"><span class="tag '+typeCls(t)+'">'+esc(t)+'</span>'+
       '<span class="tag tier">'+tierTag(d)+'</span>'+
       (d.days!=null&&d.days>=0&&d.days<=3?'<span class="tag new">新 '+d.days+' 天</span>':'')+
@@ -484,7 +484,7 @@ function paintGap(){
       mk=' <span class="tag bid" title="'+esc('按 bid 对上的组内记录：'+(d.dmn||''))+'">bid</span>';
     else if(d.dsf==='exact')
       mk=' <span class="tag" style="opacity:.5">剧名对上</span>';
-    return '<tr class="main"><td class="name">'+esc(d.name||'（未命名）')+
+    return '<tr class="main"><td class="name" data-nm="'+esc(d.name||'')+'" title="点一下复制剧名">'+esc(d.name||'（未命名）')+
       (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+mk+'</td>'+
       '<td class="num">'+(d.online||'<span class="z">未知</span>')+'</td>'+
       '<td class="r num">'+tierTag(d)+tierBar(d)+'</td>'+
@@ -630,7 +630,7 @@ function paintTable(){
   var a=filtered(), h='';
   a.forEach(function(d,idx){
     var t=d.type||'未分类';
-    h+='<tr class="main" data-i="'+idx+'"><td class="name">'+esc(d.name||'（未命名）')+
+    h+='<tr class="main" data-i="'+idx+'"><td class="name" data-nm="'+esc(d.name||'')+'" title="点一下复制剧名">'+esc(d.name||'（未命名）')+
       (staffOf(d).length?' <span class="tag do">做过</span>':'')+
       (d.days!=null&&d.days>=0&&d.days<=3?' <span class="tag new">新</span>':'')+
       '</td><td class="num">'+(d.online||'<span class="z">未知</span>')+'</td>'+
@@ -1033,7 +1033,7 @@ function paintSpend(){
         '<div class="dacts"><button class="btn pri" data-copy="'+g.cids.join(' ')+'">复制这些 CID（'+g.cids.length+'）</button>'+
         (g.bid?'<button class="btn" data-copy="'+g.bid+'">复制 bid</button>':'')+'</div></div></td></tr>';
     }
-    return '<tr class="main" data-spk="'+key+'"><td class="name">'+esc(g.name)+
+    return '<tr class="main" data-spk="'+key+'"><td class="name" data-nm="'+esc(g.name)+'" title="点一下复制剧名">'+esc(g.name)+
       (g.bid?'':' <span class="tag unk">无 bid</span>')+bh+'</td>'+
       '<td><span class="tag do">'+esc(g.p.name)+'</span></td>'+
       '<td class="num" style="color:#8ea0bd">'+esc(g.p.id)+'</td>'+
@@ -1045,6 +1045,14 @@ function paintSpend(){
 
 /* ---------------- 交互 ---------------- */
 document.addEventListener('click',function(ev){
+  /* 剧名：点一下直接复制（不让它触发整行展开/跳转） */
+  var nm=ev.target.closest('[data-nm]');
+  if(nm){
+    ev.stopPropagation(); ev.preventDefault();
+    var nv=(nm.dataset.nm||nm.textContent||'').trim();
+    if(nv){ copy(nv,'已复制剧名：'+(nv.length>18?nv.slice(0,18)+'…':nv)); }
+    return;
+  }
   var cp=ev.target.closest('[data-copy]');
   if(cp){ev.stopPropagation();var v=cp.dataset.copy||'';
     copy(v, v.length>44?(v.split(/\s+/).filter(Boolean).length+' 条 CID 已复制'):'已复制');
