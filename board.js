@@ -3,7 +3,14 @@
    口径：后期只认 GAP_STAFF（默认栾家林 / 胡忠燕 / 刘明宇）；体裁以组内表为准（漫表=动态漫，普通表=仿真人） */
 
 var SNAP_STAMP = (window.__SNAP_STAMP || '');
-var DATA = window.__DATA || [];
+var DATA_RAW = window.__DATA || [];
+/* 只显示「本轮真的拉到素材」的剧（n>0）。
+   以前把恢复自上次的库存剧也全摆出来（n=0、档位全空），看着就是一片「未验出档位」，
+   其实只是历史库存，现在没有剧在跑 —— 明细不摆它们，只留空态里一句库存说明。 */
+var DATA = DATA_RAW.filter(function(d){ return (Number(d && d.n) || 0) > 0; });
+var DROPPED = DATA_RAW.length - DATA.length;
+/* 顶部「部数」跟明细口径一致，不然会出现「顶上说 102 部、明细空」的矛盾 */
+(function(){ var el=document.getElementById('mTot'); if(el) el.textContent=DATA.length; })();
 var DM = window.__DM || {};
 var DMQ = window.__DMQ || {};
 var DM_SRC = 'live';
@@ -667,11 +674,13 @@ function emptyStockHtml(){
     var d=new Date(t), p=function(n){return String(n).padStart(2,'0');};
     when=(' '+(d.getMonth()+1)+'-'+p(d.getDate())+' '+p(d.getHours())+':'+p(d.getMinutes()));
   }
+  var stocked = Number(s.g) || DROPPED || 0;
   return '<div class="empty" style="margin-top:18px;line-height:1.9">'+
     '<b style="font-size:14px">这一轮没有拉到素材 · 现在没有剧在跑</b><br>'+
     '看板只列「本轮真的拉到素材」的剧，所以这里是空的，不是出故障。<br>'+
-    (when?('<span style="opacity:.7">上次拉到素材：'+when+'</span>'):'')+
-    (s.g?('<br><span style="opacity:.55">库存里另有 '+s.g+' 部剧 / '+(s.n||0)+' 条历史素材，没有摆到看板上</span>'):'')+
+    (when?('<span style="opacity:.7">上次拉到素材：'+when+'</span>')
+         :(SNAP_STAMP?('<span style="opacity:.7">这份快照：'+SNAP_STAMP+'</span>'):''))+
+    (stocked?('<br><span style="opacity:.55">库存里另有 '+stocked+' 部剧 / '+(Number(s.n)||0)+' 条历史素材，没有摆到看板上</span>'):'')+
     '</div>';
 }
 /* 「做过没做过」以映射（组内表）为准，采集自带的 done 只当补充 —— 否则会出现
