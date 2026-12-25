@@ -46,11 +46,18 @@ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
 function toast(t){var el=document.getElementById('toast');if(!el)return;el.textContent=t;el.classList.add('on');
   clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove('on');},1700);}
 function copy(v,tip){
-  var done=false;
-  try{ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(v);done=true;} }catch(e){}
-  if(!done){var a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();
-    try{document.execCommand('copy');}catch(e){}a.remove();}
-  toast(tip||('已复制 '+v.split(/\s+/).filter(Boolean).length+' 条 CID'));
+  v=String(v==null?'':v);
+  var msg=tip||('已复制 '+v.split(/\s+/).filter(Boolean).length+' 条 CID');
+  function legacy(){
+    var a=document.createElement('textarea');a.value=v;a.style.position='fixed';a.style.top='-1000px';
+    document.body.appendChild(a);a.select();
+    var ok=false; try{ok=document.execCommand('copy');}catch(e){}
+    a.remove();
+    toast(ok?msg:'复制失败，请手动选中复制');
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(v).then(function(){toast(msg);},legacy);
+  } else { legacy(); }
 }
 function allCids(d){var o=[];[1000,500,300,100,50,10].forEach(function(k){o=o.concat(d.cids[k]||[]);});return o;}
 /* 一切 id 都做成「点一下就复制」——bid、作品 id、CID 统一走这条 */
