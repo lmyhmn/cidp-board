@@ -680,7 +680,7 @@ function emptyStockHtml(){
     '看板只列「本轮真的拉到素材」的剧，所以这里是空的，不是出故障。<br>'+
     (when?('<span style="opacity:.7">上次拉到素材：'+when+'</span>')
          :(SNAP_STAMP?('<span style="opacity:.7">这份快照：'+SNAP_STAMP+'</span>'):''))+
-    (stocked?('<br><span style="opacity:.55">库存里另有 '+stocked+' 部剧 / '+(Number(s.n)||0)+' 条历史素材，没有摆到看板上</span>'):'')+
+    (stocked?('<br><span style="opacity:.55">库存里另有 '+stocked+' 部剧'+(Number(s.n)?(' / '+s.n+' 条历史素材'):'')+'，没有摆到看板上</span>'):'')+
     '</div>';
 }
 /* 「做过没做过」以映射（组内表）为准，采集自带的 done 只当补充 —— 否则会出现
