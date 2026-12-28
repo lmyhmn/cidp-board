@@ -833,7 +833,8 @@ function spTs(ms,short){
 }
 /* ---------------- 全组总量（标签 qyqf）：跟单人消耗分开的一块 ---------------- */
 var GP_ROSTER=[{id:'H1143',name:'刘明宇'},{id:'H1430',name:'胡忠燕'},{id:'H1411',name:'栾家林'},
-  {id:'H1205',name:'邢超凡'},{id:'H898',name:'刘清云'},{id:'H1310',name:'张冉冉'},{id:'H1490',name:'王辰磊'}];
+  {id:'H1205',name:'邢超凡'},{id:'H898',name:'刘清云'},{id:'H1310',name:'张冉冉'},{id:'H1490',name:'王辰磊'},
+  {id:'H202',name:'陶正凯'}];
 function paintGroup(){
   var crew=document.getElementById('gpCrew'); if(!crew) return;
   var G=(SPEND&&SPEND.group)?SPEND.group:null;
