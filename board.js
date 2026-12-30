@@ -16,7 +16,7 @@ var DMQ = window.__DMQ || {};
 var DM_SRC = 'live';
 var BIDNAME = {};                    /* bid→剧名：映射表(bn) + 明细 + 消耗行，都往里并 */
 
-var DM_URLS = ['https://lmyhmn.github.io/cidp-board/done_map.json','../done_map.json','./done_map.json'];
+var DM_URLS = ['./done_map.json','../done_map.json','https://lmyhmn.github.io/cidp-board/done_map.json'];
 var GAP_STAFF = (DM.staff || []).slice();
 var COV_FROM = '';
 var gapStaff = '';
@@ -200,7 +200,7 @@ function paintKPI(){
 function cardHtml(d){
   var t=d.type||'未分类';
   var tags='<span class="tag '+typeCls(t)+'">'+esc(t)+'</span>';
-  if(d.days!=null&&d.days>=0&&d.days<=3) tags+='<span class="tag new">新上架 '+d.days+' 天</span>';
+  if(d.days!=null&&d.days>=0&&d.days<=3) tags+='<span class="tag new">'+(d.days===0?'今天上架':'新上架 '+d.days+' 天')+'</span>';
   else if(d.days!=null&&d.days>=0) tags+='<span class="tag">'+d.days+' 天前</span>';
   tags+='<span class="tag tier">'+tierTag(d)+'</span>';
   return '<div class="cd"><div class="cdt" data-nm="'+esc(d.name||'')+'" title="点一下复制剧名">'+esc(d.name||'（未命名）')+'</div>'+
@@ -1114,13 +1114,18 @@ function showTab(v){
   TAB=v;
   document.querySelectorAll('.tabs b').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
+  var TAB_TITLES={today:'素材情报总览',gap:'后期缺口雷达',all:'全量素材明细',spend:'五人消耗监测',jd:'魔剪剧单'};
+  var pgTitle=document.getElementById('pageTitle');
+  if(pgTitle) pgTitle.textContent=TAB_TITLES[v]||TAB_TITLES.today;
+  document.title=(TAB_TITLES[v]||TAB_TITLES.today)+' · 素材总看板'+(SNAP_STAMP?(' '+SNAP_STAMP):'');
   if(v==='gap') paintGap();
   if(v==='spend') paintSpend();
   if(v==='all'){ paintTable(); paintDqSeg(); }
   if(v==='today') paintA();
   if(v==='jd') loadJd();
   fadeIn('v-'+v);
-  window.scrollTo({top:0,behavior:'smooth'});
+  var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.scrollTo({top:0,behavior:reduce?'auto':'smooth'});
 }
 /* 魔剪剧单：同源 iframe，第一次点开才加载；每次切回来带上时间戳，保证看到的是最新那版 */
 function jdFit(f){
@@ -1141,6 +1146,11 @@ window.addEventListener('resize',function(){
 document.getElementById('tabs').addEventListener('click',function(ev){
   var b=ev.target.closest('b[data-v]'); if(!b) return;
   showTab(b.dataset.v);
+});
+document.getElementById('tabs').addEventListener('keydown',function(ev){
+  if(ev.key!=='Enter'&&ev.key!==' ') return;
+  var b=ev.target.closest('b[data-v]'); if(!b) return;
+  ev.preventDefault(); showTab(b.dataset.v);
 });
 /* 体裁筛选按钮自带计数 */
 function paintTypeSeg(){
@@ -1166,19 +1176,26 @@ document.getElementById('tf').addEventListener('click',function(ev){
 });
 var qe=document.getElementById('q');
 if(qe){
+  var qTimer=null;
   qe.addEventListener('input',function(){
-    paintTable();
-    if(TAB!=='all'&&String(qe.value).trim()) showTab('all');
+    clearTimeout(qTimer);
+    var hasQuery=!!String(qe.value).trim();
+    if(TAB!=='all'&&hasQuery) showTab('all');
+    // 输入时不再每个字符都重绘整张明细表；110ms 停笔后再筛选。
+    qTimer=setTimeout(function(){ paintTable(); },hasQuery?110:0);
   });
 }
 document.addEventListener('keydown',function(ev){
-  if(ev.key==='/'&&document.activeElement!==qe){ ev.preventDefault(); if(qe) qe.focus(); }
+  var ae=document.activeElement, typing=!!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName||''));
+  if((ev.key==='/'&&!typing)||((ev.key==='k'||ev.key==='K')&&(ev.metaKey||ev.ctrlKey))){ ev.preventDefault(); if(qe){qe.focus();qe.select();} }
   else if(ev.key==='Escape'){ if(qe&&document.activeElement===qe){ qe.value=''; paintTable(); qe.blur(); } }
-  else if(ev.key==='1') showTab('today');
-  else if(ev.key==='2') showTab('gap');
-  else if(ev.key==='3') showTab('all');
-  else if(ev.key==='4') showTab('spend');
-  else if((ev.key==='k'||ev.key==='K')&&(ev.metaKey||ev.ctrlKey)){ ev.preventDefault(); if(qe)qe.focus(); }
+  else if(!typing&&!ev.ctrlKey&&!ev.metaKey&&!ev.altKey){
+    if(ev.key==='1') showTab('today');
+    else if(ev.key==='2') showTab('gap');
+    else if(ev.key==='3') showTab('all');
+    else if(ev.key==='4') showTab('spend');
+    else if(ev.key==='5') showTab('jd');
+  }
 });
 document.getElementById('allcopy').addEventListener('click',function(){
   var a=filtered(); var v=[]; a.forEach(function(d){v=v.concat(allCids(d));});
