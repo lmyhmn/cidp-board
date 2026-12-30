@@ -1114,7 +1114,7 @@ function showTab(v){
   TAB=v;
   document.querySelectorAll('.tabs b').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
   document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v);});
-  var TAB_TITLES={today:'素材情报总览',gap:'后期缺口雷达',all:'全量素材明细',spend:'五人消耗监测',jd:'魔剪剧单'};
+  var TAB_TITLES={today:'素材总览',gap:'后期缺口雷达',all:'全量素材明细',spend:'五人消耗监测',jd:'魔剪剧单'};
   var pgTitle=document.getElementById('pageTitle');
   if(pgTitle) pgTitle.textContent=TAB_TITLES[v]||TAB_TITLES.today;
   document.title=(TAB_TITLES[v]||TAB_TITLES.today)+' · 素材总看板'+(SNAP_STAMP?(' '+SNAP_STAMP):'');
